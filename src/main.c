@@ -6,7 +6,7 @@
 #include "../data/params.h"
 #include "emissions.h"
 
-#define MAX_PUFFS 100 // Maximum number of puffs allowed in the simulation (one per overtaking car)
+#define MAX_PUFFS 800 // Maximum number of puffs allowed in the simulation
 
 int main() {
     double t = 0.0;
@@ -21,11 +21,8 @@ int main() {
     Puff puffs[MAX_PUFFS]; 
     int num_puffs = 0;
 
-    // A car overtakes the cyclist every TAUX_DEPASSEMENT seconds. The puff is created
-    // when the car is DISTANCE_MIN ahead of the cyclist along the road (Y-axis),
-    // i.e. after DISTANCE_MIN / (V_VOITURE - V_VELO) seconds.
-    double delai_formation = DISTANCE_MIN / (V_VOITURE - V_VELO);
-    double temps_prochaine_emission = delai_formation;
+    // Emit a new puff every 0.5 seconds to simulate a continuous traffic flow
+    double temps_prochaine_emission = 0.0;
     double C_traffic_max = 0.0;     // to check the order of magnitude of the result
 
     FILE *f = fopen("output.csv", "w");
@@ -33,25 +30,26 @@ int main() {
         printf("Error opening file output.csv\n");
         return 1;
     }
-    // Write header with explicit units (no spaces, easier to read with pandas)
+    // Write header with explicit units
     fprintf(f, "time_s,C_background_ug_m3,C_traffic_ug_m3,C_total_ug_m3\n");
 
     while (t <= DUREE_SIMULATION) {
         y_cycliste = V_VELO * t;
 
-        // Emit a new puff when the overtaking car is DISTANCE_MIN ahead of the cyclist
+        // Emit a new puff to simulate continuous traffic
         if (t >= temps_prochaine_emission) {
             if (num_puffs < MAX_PUFFS) {
-                puffs[num_puffs].x = X_VOITURE;                                     // Lateral position at emission (m)
-                puffs[num_puffs].y = V_VELO * temps_prochaine_emission + DISTANCE_MIN; // Car position along the road at emission
-                puffs[num_puffs].z = 0.5;                                           // Exhaust pipe height
-                puffs[num_puffs].t_emis = temps_prochaine_emission;                 // REAL emission time (s), not an age
+                puffs[num_puffs].x = X_VOITURE;                // Lateral position at emission (m)
+                puffs[num_puffs].y = y_cycliste;               // Car position along the road at emission
+                puffs[num_puffs].z = 0.5;                      // Exhaust pipe height
+                puffs[num_puffs].t_emis = t;                   // REAL emission time (s), not an age
                 puffs[num_puffs].Q_emis = emissions();
                 num_puffs++;
             } else {
                 printf("Warning: Maximum puff limit reached (%d). Increase MAX_PUFFS if needed.\n", MAX_PUFFS);
             }
-            temps_prochaine_emission += TAUX_DEPASSEMENT;
+
+            temps_prochaine_emission += 0.5; // 2 vehicles per second
         }
 
         double C_traffic_total_mg = 0.0;
