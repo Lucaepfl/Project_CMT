@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # C compiled files
 bin/
 simulation
@@ -11,3 +12,7 @@ matlab/Results/*.fig
 
 # MATLAB temporary files
 *.asv
+=======
+matlab/Results/*.csv
+matlab/Results/*.xlsx
+>>>>>>> 50ec843f93deedd472f088093d9764a6fdde2d7d
