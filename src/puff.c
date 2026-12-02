@@ -2,18 +2,20 @@
 #include "puff.h"
 #include "../data/params.h"
 
-double calc_puff_concentration(Puff p, double t_now, double x_recept, double y_recept, double z_recept) {
-
+double calc_puff_concentration(Puff p, double t_now, double x_recept, double y_recept, double z_recept, int direction) {
+    
     // Calculate the age of the puff
     double age = t_now - p.t_emis;
     if (age <= 0.0) return 0.0; // Puff not emitted yet
 
     // Current position of the puff center
-    // The puff moves with the vehicle along the road (Y-axis) 
-    // and drifts laterally with the wind (X-axis)
-    double x_puff = p.x + U_VENT * age;
-    double y_puff = p.y + V_VOITURE * age;
-
+    // Geometry: The road is aligned with the Y-axis (South to North).
+    // The vehicle moves along +Y. The wind (NNW) has a headwind component (WIND_Y < 0)
+    // and a lateral component (WIND_X > 0).
+    // The puff drifts with the wind in both X and Y directions.
+    double x_puff = p.x + WIND_X * age;
+    double y_puff = p.y + (V_VOITURE * direction + WIND_Y) * age;
+    
     // Threshold rule: only consider the puff if it is fully developed
     double dy = y_puff - y_recept;
     if (dy < DISTANCE_MIN) return 0.0; // Puff is too close to the source
