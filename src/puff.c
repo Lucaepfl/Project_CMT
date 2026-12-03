@@ -14,14 +14,14 @@ double calc_puff_concentration(Puff p, double t_now, double x_recept, double y_r
     // and a lateral component (WIND_X > 0).
     // The puff drifts with the wind in both X and Y directions.
     double x_puff = p.x + WIND_X * age;
-    double y_puff = p.y + (V_VOITURE * direction + WIND_Y) * age;
+    double y_puff = p.y + (V_CAR * direction + WIND_Y) * age;
     
     // Threshold rule: only consider the puff if it is fully developed
     double dy = y_puff - y_recept;
     if (dy < DISTANCE_MIN) return 0.0; // Puff is too close to the source
 
     // Distance travelled by the puff since emission (used for dispersion)
-    double distance_travelled = sqrt(pow(U_VENT * age, 2) + pow(V_VOITURE * age, 2));
+    double distance_travelled = sqrt(pow(V_WIND * age, 2) + pow(V_CAR * age, 2));
 
     // Puff growth rate coefficients for Stability Class D (Neutral).
     // Source: Scire et al. (1984). User's Guide to the MESOPUFF II Model, Table 6 (p. 28).

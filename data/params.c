@@ -1,33 +1,42 @@
 #include "params.h"
 
-const double PI = 3.14159265358979323846;   // Valeur du chiffre pi
+const double PI = 3.14159265358979323846;
 
-const double DUREE_SIMULATION = 600.0;      // 10 minutes = 600 secondes
-const double DT = 0.1;                      // Pas de temps (s), fin car le vélo traverse le puff en ~1-2 s
+// --- General ---
+const double SIMULATION_DURATION = 600.0;
+const double TIME_STEP = 0.1;
 
-const double DISTANCE_MIN = 50.0;           // Distance seuil (axe y) pour que le puff soit entièrement formé [m]
-const double X_VOITURE_OPPOSEE = 5.0;       // Lateral distance to the oncoming traffic lane (m)
-const double V_VELO = 5.0;                  // 18 km/h = 5 m/s
-const double V_VOITURE = 12.5;              // 45 km/h = 12.5 m/s
-const double U_VENT = 3.33;                 // Vitesse du vent 12 km/h = 3.33 m/s
+// --- Traffic ---
+const double V_CYCLIST = 5.0;
+const double V_CAR = 12.5;
+const double X_CAR_SAME_DIR = 0.0;
+const double X_CAR_OPPOSITE = 5.0;
+const double Z_EXHAUST = 0.5;
+const double OVERTAKING_RATE = 5.0;
 
-// Wind decomposition for NNW wind (approx. 337.5°).
+// --- Wind ---
+// Wind decomposition for NNW wind (approx. 337.5).
 // Total wind speed ~3.33 m/s (12 km/h).
-// WIND_X: blowing from West to East (positive X)
-// WIND_Y: blowing from North to South (negative Y, opposing the car)
-const double WIND_X = 1.27;   // 3.33 * sin(22.5°) -> lateral drift
-const double WIND_Y = -3.08;  // 3.33 * cos(22.5°) -> headwind (slows the puff)
+const double V_WIND = 3.33;
+const double WIND_X = 1.27;
+const double WIND_Y = -3.08;
 
+// --- Cyclist ---
+const double Q_BREATH = 0.0004850000;
+const double X_CYCLIST_0 = 0.0;
+const double X_VELO = 1.0;
+const double Z_CYCLIST = 1.5;
 
-const double TAUX_DEPASSEMENT = 15.0;       // Toutes les 15 secondes, une voiture dépasse le vélo
-                                            // À réduire
+// --- Puff Model ---
+const double DISTANCE_MIN = 50.0;
+const double D_MIN = 50.0;
+const double D_MAX = 100.0;
 
+// --- Environment ---
+const double C_BACKGROUND = 20.0;
 // Mixing height for the Swiss Plateau (Payerne).
-// Source: Collaud Coen et al. (2014), ACP. The planetary boundary layer height 
-// ranges from 500-1200 m in winter to 1000-2000 m in summer. A value of 1000 m 
-// is used here as a representative baseline.
-const double HM = 1000.0; 
-
-const double TJM = 15000.0;                 // Daily traffic véhicule/jour
-const double E_NOX = 80.0;                  // NO_X emission limit, in mg/(km * véhicule) (Euro 6 diesel: 80, petrol: 60). TO CITE
-const double f_NO2 = 0.05;                  // fraction of NOx emmited directly as NO2 (Euro 6) (dimensionless)
+// Source: Collaud Coen et al. (2014), ACP.
+const double HM = 1000.0;
+const double TJM = 15000.0;
+const double E_NOX = 80.0;
+const double F_NO2 = 0.0500;

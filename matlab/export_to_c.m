@@ -15,18 +15,23 @@ function export_to_c()
     fprintf(fileID, '// --- Traffic ---\n');
     fprintf(fileID, 'const double V_CYCLIST = %.1f;\n', p.V_CYCLIST);
     fprintf(fileID, 'const double V_CAR = %.1f;\n', p.V_CAR);
-    fprintf(fileID, 'const double TAUX_DEPASSEMENT = %.1f;\n', p.TAUX_DEPASSEMENT);
-    fprintf(fileID, 'const double X_CAR_OPPOSITE = %.1f;\n\n', p.X_CAR_OPPOSITE);
+    fprintf(fileID, 'const double X_CAR_SAME_DIR = %.1f;\n', p.X_CAR_SAME_DIR);
+    fprintf(fileID, 'const double X_CAR_OPPOSITE = %.1f;\n', p.X_CAR_OPPOSITE);
+    fprintf(fileID, 'const double Z_EXHAUST = %.1f;\n', p.Z_EXHAUST);
+    fprintf(fileID, 'const double OVERTAKING_RATE = %.1f;\n\n', p.OVERTAKING_RATE);
     
     fprintf(fileID, '// --- Wind ---\n');
     fprintf(fileID, '// Wind decomposition for NNW wind (approx. 337.5).\n');
     fprintf(fileID, '// Total wind speed ~3.33 m/s (12 km/h).\n');
+    fprintf(fileID, 'const double V_WIND = %.2f;\n', p.V_WIND);
     fprintf(fileID, 'const double WIND_X = %.2f;\n', p.WIND_X);
     fprintf(fileID, 'const double WIND_Y = %.2f;\n\n', p.WIND_Y);
     
     fprintf(fileID, '// --- Cyclist ---\n');
     fprintf(fileID, 'const double Q_BREATH = %.10f;\n', p.Q_BREATH);
-    fprintf(fileID, 'const double X_CYCLIST_0 = %.1f;\n\n', p.X_CYCLIST_0);
+    fprintf(fileID, 'const double X_CYCLIST_0 = %.1f;\n', p.X_CYCLIST_0);
+    fprintf(fileID, 'const double X_VELO = %.1f;\n', p.X_VELO);
+    fprintf(fileID, 'const double Z_CYCLIST = %.1f;\n\n', p.Z_CYCLIST);
     
     fprintf(fileID, '// --- Puff Model ---\n');
     fprintf(fileID, 'const double DISTANCE_MIN = %.1f;\n', p.DISTANCE_MIN);
