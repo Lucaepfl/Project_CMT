@@ -6,7 +6,7 @@
 #include "../data/params.h"
 #include "emissions.h"
 
-#define MAX_PUFFS 1500 // Maximum number of puffs per lane
+#define MAX_PUFFS 15000 // Maximum number of puffs per lane
 
 int main() {
     double t = 0.0;
@@ -74,7 +74,7 @@ int main() {
 
         // Calculate concentration from Lane 2
         for (int i = 0; i < num_puffs_opposite; i++) {
-            // Note: For oncoming traffic, the puff moves in -Y direction (V_VOITURE is negative)
+            // Note: For oncoming traffic, the puff moves in -Y direction (V_CAR is negative)
             // We need to pass a negative velocity to the function, or handle it inside.
             // For simplicity, we'll let the function handle it, but we need to tell it.
             C_traffic_total_mg += calc_puff_concentration(

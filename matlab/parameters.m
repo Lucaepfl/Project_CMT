@@ -6,8 +6,8 @@ function p = parameters()
     % =====================================================================
 
     % --- General ---
-    p.SIMULATION_DURATION = 600;    % Total time [s] (10 minutes for C simulation)
-    p.TIME_STEP = 0.1;              % Time step [s] (fine because the bike crosses the puff in ~1-2s)
+    p.SIMULATION_DURATION = 3600;       % Total time [s] (60 minutes for C simulation)
+    p.TIME_STEP = 0.1;                  % Time step [s] (fine because the bike crosses the puff in ~1-2s)
     p.t = 0:p.TIME_STEP:p.SIMULATION_DURATION; 
 
     % --- Traffic ---
@@ -65,7 +65,6 @@ function p = parameters()
 
     % =====================================================================
     % SCENARIO DEFINITIONS (for sensitivity analysis)
-    % To run a scenario, copy the desired value into the base parameter above.
     % =====================================================================
     
     % --- Wind Scenarios ---

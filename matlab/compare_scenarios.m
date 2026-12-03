@@ -1,7 +1,7 @@
 
 clear; clc; close all;
 
-%% 1. Importation des fichiers
+%% 1. Importing files
 
 folder = 'C:\Users\timo\OneDrive\Documents\EPFL\Semestre 3\Computational methods and tools\Project\MATLAB\results\';
 files = dir(fullfile(folder, '*.csv'));
@@ -10,15 +10,15 @@ files = files(~ismember({files.name}, {'scenario_info.csv', 'scenario_info.csv.c
 n_scenarios = length(files);
 
 if n_scenarios == 0
-    error('Aucun fichier CSV trouvé dans le dossier results.');
+    error('No CSV files were found in the “results” folder.');
 end
 
-%% 2. Paramètres physiologiques
+%% 2. Physiological parameters
 
-Q_cyclist = 29.1 / 1000 / 60;  % m3/s
-Q_rest = 15 / 1000 / 60;       % m3/s
+Q_cyclist = 29.1 / 1000 / 60;  % m^3/s
+Q_rest = 15 / 1000 / 60;       % m^3/s
 
-%% 3. Initialisation des résultats
+%% 3. Initializing the results
 
 scenario_names = strings(n_scenarios, 1);
 
@@ -27,7 +27,7 @@ M_traffic_cyclist = zeros(n_scenarios, 1);
 M_total_rest = zeros(n_scenarios, 1);
 M_traffic_rest = zeros(n_scenarios, 1);
 
-%% 4. Analyse de chaque scénario
+%% 4. Analysis of each scenario
 
 required_columns = {'time_s', 'C_background', 'C_traffic', 'C_total'};
 
@@ -37,11 +37,11 @@ for i = 1:n_scenarios
 
     opts = detectImportOptions(filename);
 
-    % Essaie de mieux gérer les CSV exportés depuis Excel
+    % Try to better manage CSV files exported from Excel
     opts = detectImportOptions(filename);
 
     % ...
-    disp(opts.VariableNames)  % vérifier les noms réellement détectés
+    disp(opts.VariableNames)  % verify the names really detected
     % ...
 
     data = readtable(filename, opts);
@@ -54,7 +54,7 @@ for i = 1:n_scenarios
     C_traffic = data.C_traffic;
     C_total = data.C_total;
 
-    % Sécurise les types au cas où l'import a encore produit du texte
+    % Type-safes the values in case the import still produced some text
     if iscell(time), time = str2double(string(time)); end
     if iscell(C_traffic), C_traffic = str2double(string(C_traffic)); end
     if iscell(C_total), C_total = str2double(string(C_total)); end
@@ -71,20 +71,20 @@ for i = 1:n_scenarios
     scenario_names(i) = erase(files(i).name, '.csv');
 end
 
-%% 5. Calcul des indicateurs complémentaires
+%% 5. Computation of the complementary indicators
 
-% Contribution du trafic à la dose totale
+% Contribution of traffic to the total dose
 R_traffic_cyclist = ...
     100 * M_traffic_cyclist ./ M_total_cyclist;
 
 R_traffic_rest = ...
     100 * M_traffic_rest ./ M_total_rest;
 
-% Rapport des doses supplémentaires
+% Ratio of additional doses
 R_cyclist_rest = ...
     M_traffic_cyclist ./ M_traffic_rest;
 
-%% 6. Création du tableau comparatif
+%% 6. Creating the comparaison table
 
 results = table( ...
     scenario_names, ...
@@ -107,13 +107,13 @@ results = table( ...
 
 disp(results);
 
-%% 7. Exportation des résultats
+%% 7. Exporting the results
 
 writetable(results, 'comparison_results.csv');
 
 %% 7'. Figures
 
-%Additional dose due to traffic
+% Additional dose due to traffic
 figure;
 
 bar([M_traffic_cyclist, M_traffic_rest]);
@@ -147,10 +147,11 @@ legend('Cyclist', 'At rest', 'Location', 'best');
 title('Relative contribution of traffic to total inhaled dose');
 grid on;
 
-%% 8. Importation des paramètres des scénarios
+%% 8. Importing the scenarios' parameters
 
 scenario_info = readtable('C:\Users\timo\OneDrive\Documents\EPFL\Semestre 3\Computational methods and tools\Project\MATLAB\results\scenario_info.csv.csv')
-% Association des paramètres aux résultats
+
+% Associating the parameters to the results
 [found, indices] = ismember( ...
     results.Scenario, string(scenario_info.Scenario));
 
@@ -158,13 +159,13 @@ if ~all(found)
     error('Certains scénarios ne sont pas présents dans scenario_info.csv.');
 end
 
-% Ajout de la distance au tableau des résultats
+% Add the distance to the results table
 results.Distance_m = scenario_info.Distance_laterale_m(indices);
 
-% Affichage du tableau complet
+% Dsiplay of the complete table
 disp(results);
 
-%% 9. Analyse de sensibilité : distance latérale
+%% 9. Sensitivity analysis: lateral distance
 
 figure;
 
@@ -179,7 +180,7 @@ title('Influence of lateral distance on NO_2 inhaled dose');
 
 grid on;
 
-%% 10. Variation relative de la dose
+%% 10. Relative variation of the dose
 
 [~, idx_min] = min(results.Distance_m);
 [~, idx_max] = max(results.Distance_m);

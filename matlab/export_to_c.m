@@ -39,7 +39,8 @@ function export_to_c()
     fprintf(fileID, 'const double D_MAX = %.1f;\n\n', p.D_MAX);
     
     fprintf(fileID, '// --- Environment ---\n');
-    fprintf(fileID, 'const double C_BACKGROUND = %.1f;\n', p.C_BACKGROUND);
+    fprintf(fileID, 'const double C_BACKGROUND = %.1f;\n\n', p.C_BACKGROUND);
+
     fprintf(fileID, '// Mixing height for the Swiss Plateau (Payerne).\n');
     fprintf(fileID, '// Source: Collaud Coen et al. (2014), ACP.\n');
     fprintf(fileID, 'const double HM = %.1f;\n', p.HM);

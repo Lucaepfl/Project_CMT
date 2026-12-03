@@ -33,7 +33,7 @@ fprintf('Number of measurements: %d\n', length(time));
 % Breathing flow rate
 Q_cyclist = 29.1 / 1000 / 60;  % [m3/s]
 
-Q_rest = 15 / 1000 / 60;       % [m3/s]
+Q_rest = 15 / 1000 / 60;       % [m^3/s]
 
 %% 3. CALCULATE INHALED DOSES
 

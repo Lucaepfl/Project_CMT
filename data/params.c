@@ -3,7 +3,7 @@
 const double PI = 3.14159265358979323846;
 
 // --- General ---
-const double SIMULATION_DURATION = 600.0;
+const double SIMULATION_DURATION = 3600.0;
 const double TIME_STEP = 0.1;
 
 // --- Traffic ---
@@ -34,6 +34,7 @@ const double D_MAX = 100.0;
 
 // --- Environment ---
 const double C_BACKGROUND = 20.0;
+
 // Mixing height for the Swiss Plateau (Payerne).
 // Source: Collaud Coen et al. (2014), ACP.
 const double HM = 1000.0;
