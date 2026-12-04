@@ -43,4 +43,26 @@ Describe contributions of each student on the team to the project in terms of wr
 
 # References
 
+@article{jia2025gaussian,
+  title={A fast and lightweight implementation of the Gaussian puff model for near-field atmospheric transport of trace gases},
+  author={Jia, Meng and Fish, Ryker and Daniels, William S. and Sprinkle, Brennan and Hammerling, Dorit},
+  journal={Scientific Reports},
+  volume={15},
+  number={1},
+  pages={18710},
+  year={2025},
+  publisher={Nature Publishing Group},
+  doi={10.1038/s41598-025-99491-x}
+}
+
+@techreport{scire1984mesopuff,
+  author      = {Scire, Joseph S. and Lurmann, Frederick W. and Bass, Arthur and Hanna, Steven R.},
+  title       = {User's Guide to the MESOPUFF II Model and Related Processor Programs},
+  institution = {U.S. Environmental Protection Agency},
+  year        = {1984},
+  number      = {EPA-600/8-84-013},
+  address     = {Research Triangle Park, NC}
+}
+
+
 List all references cited in the report in a consistent format. Every reference should have a citation in the text, and every citation in the text should have a corresponding reference.

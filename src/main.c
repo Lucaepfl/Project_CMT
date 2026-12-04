@@ -5,20 +5,22 @@
 #include "puff.h"
 #include "../data/params.h"
 #include "emissions.h"
-
-#define MAX_PUFFS 15000 // Maximum number of puffs per lane
+#include "traffic.h"          
 
 int main() {
     double t = 0.0;
-    double y_cyclist = 0.0; // Cyclist position along the road (Y-axis)
-    
-    Puff puffs_same_dir[MAX_PUFFS]; 
-    int num_puffs_same_dir = 0;
+    double y_cyclist = 0.0;
+    double x_cyclist = X_CYCLIST_0 + X_VELO;    // constant: x is across the road
 
-    Puff puffs_opposite[MAX_PUFFS]; 
-    int num_puffs_opposite = 0;
+    static Puff puffs[MAX_PUFFS];   // MAX_PUFFS comes from traffic.h
+    int num_puffs = 0;
 
-    // Emit new puffs every 0.5 seconds to simulate continuous traffic in both lanes
+    // Traffic: TJM is split equally between the two directions.
+    // q [veh/s per lane], spacing [m] between two consecutive vehicles of the same lane.
+    double q_lane = (TJM / 2.0) / 86400.0;
+    double spacing = V_CAR / q_lane;
+
+    // Emit new puffs every second to simulate continuous traffic in both lanes
     double next_emission_time = 0.0;
     double C_traffic_max = 0.0;
 
@@ -32,59 +34,27 @@ int main() {
     while (t <= SIMULATION_DURATION) {
         y_cyclist = V_CYCLIST * t;
 
-        // Emit new puffs for BOTH lanes simultaneously
         if (t >= next_emission_time) {
+            // Remove old puffs (in place)
+            int k = 0;
+            for (int i = 0; i < num_puffs; i++) {
+                if (t - puffs[i].t_emis <= AGE_MAX) puffs[k++] = puffs[i];
+            }
+            num_puffs = k;
+
+            // Lane 1: same direction as the cyclist (x = 0, +Y)
+            emit_lane(puffs, &num_puffs, t, y_cyclist, X_CAR_SAME_DIR, +1, spacing);
             
-            // Lane 1: Same direction (x = 0)
-            if (num_puffs_same_dir < MAX_PUFFS) {
-                puffs_same_dir[num_puffs_same_dir].x = X_CAR_SAME_DIR; 
-                puffs_same_dir[num_puffs_same_dir].y = y_cyclist;               
-                puffs_same_dir[num_puffs_same_dir].z = Z_EXHAUST;                      
-                puffs_same_dir[num_puffs_same_dir].t_emis = t;                   
-                puffs_same_dir[num_puffs_same_dir].Q_emis = emissions();
-                num_puffs_same_dir++;
-            }
+            // Lane 2: oncoming traffic (x = 5.0, -Y)
+            emit_lane(puffs, &num_puffs, t, y_cyclist, X_CAR_OPPOSITE, -1, spacing);
 
-            // Lane 2: Oncoming traffic (x = 5.0)
-            if (num_puffs_opposite < MAX_PUFFS) {
-                puffs_opposite[num_puffs_opposite].x = X_CAR_OPPOSITE; 
-                puffs_opposite[num_puffs_opposite].y = y_cyclist; // The car is at the same Y, but going the opposite way
-                puffs_opposite[num_puffs_opposite].z = Z_EXHAUST;                      
-                puffs_opposite[num_puffs_opposite].t_emis = t;                   
-                puffs_opposite[num_puffs_opposite].Q_emis = emissions();
-                num_puffs_opposite++;
-            }
-
-            next_emission_time += 0.5; // 2 vehicles per second per lane
+            next_emission_time += DT_EMISSION;
         }
 
+        // Concentration at the cyclist: sum over all puffs (both lanes)
         double C_traffic_total_mg = 0.0;
-
-        // Calculate concentration from Lane 1
-        for (int i = 0; i < num_puffs_same_dir; i++) {
-            C_traffic_total_mg += calc_puff_concentration(
-                puffs_same_dir[i], 
-                t, 
-                X_VELO, 
-                y_cyclist, 
-                1.5,
-                1
-            );
-        }
-
-        // Calculate concentration from Lane 2
-        for (int i = 0; i < num_puffs_opposite; i++) {
-            // Note: For oncoming traffic, the puff moves in -Y direction (V_CAR is negative)
-            // We need to pass a negative velocity to the function, or handle it inside.
-            // For simplicity, we'll let the function handle it, but we need to tell it.
-            C_traffic_total_mg += calc_puff_concentration(
-                puffs_opposite[i], 
-                t, 
-                X_VELO, 
-                y_cyclist, 
-                1.5,
-                -1
-            );
+        for (int i = 0; i < num_puffs; i++) {
+            C_traffic_total_mg += calc_puff_concentration(puffs[i], t, x_cyclist, y_cyclist, Z_CYCLIST);        
         }
 
         // UNIT CONVERSION (mg/m^3 -> µg/m^3)
