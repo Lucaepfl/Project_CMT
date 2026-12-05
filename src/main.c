@@ -24,12 +24,13 @@ int main() {
     double next_emission_time = 0.0;
     double C_traffic_max = 0.0;
 
-    FILE *f = fopen("matlab/Results/output.csv", "w");    
+    
+    FILE *f = fopen("../matlab/Results/output.csv", "w");
     if (f == NULL) {
         printf("Error opening file output.csv\n");
         return 1;
     }
-    fprintf(f, "time_s,C_background_ug_m3,C_traffic_ug_m3,C_total_ug_m3\n");
+    fprintf(f, "time_s,C_background,C_traffic,C_total\n");
 
     while (t <= SIMULATION_DURATION) {
         y_cyclist = V_CYCLIST * t;
