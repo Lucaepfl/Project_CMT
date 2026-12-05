@@ -33,8 +33,6 @@ extern const double F_NO2;
 
 // --- Puff Model ---
 extern const double DISTANCE_MIN;
-extern const double D_MIN;
-extern const double D_MAX;
 extern const double DT_EMISSION;
 extern const double AGE_MAX;
 extern const double HALF_WINDOW;

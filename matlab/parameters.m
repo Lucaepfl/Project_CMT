@@ -54,7 +54,6 @@ function p = parameters()
     % Minimum distance (on the Y-axis) for the puff to be fully formed [m].
     % This threshold ensures the Gaussian model is applied only outside the vehicle wake.
     p.DISTANCE_MIN = 50.0;          
-    p.D_MIN = 50.0;                     % Minimum distance ahead [m]
   
 
     % We emit a puff every 1 second to represent a continuous, dense traffic flow.
