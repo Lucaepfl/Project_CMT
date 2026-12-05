@@ -21,7 +21,8 @@ function p = parameters()
     p.Z_EXHAUST = 0.5;                  % Tailpipe emission height above ground [m]
     p.TJM = 15000.0;                    % Daily traffic [veh/day]
 
-    % Time between cars [s] (used in discrete overtaking scenarios)    
+    % Time between cars [s] (used in discrete overtaking scenarios)
+        
     p.OVERTAKING_RATE = 5.0;       
     p.N_CARS = floor(p.SIMULATION_DURATION / p.OVERTAKING_RATE); % Number of cars
 
@@ -54,7 +55,7 @@ function p = parameters()
     % This threshold ensures the Gaussian model is applied only outside the vehicle wake.
     p.DISTANCE_MIN = 50.0;          
     p.D_MIN = 50.0;                     % Minimum distance ahead [m]
-    p.D_MAX = 100.0;                    % Maximum distance ahead [m]
+  
 
     % We emit a puff every 1 second to represent a continuous, dense traffic flow.
     % The R package 'puff' uses a default puff emission interval (puff_dt) of 1 second (Jia et al., 2025),
