@@ -1,12 +1,22 @@
 
 clear; clc; close all;
-
 %% 1. Importing files
 
-folder = 'C:\Users\timo\OneDrive\Documents\EPFL\Semestre 3\Computational methods and tools\Project\MATLAB\results\';
-files = dir(fullfile(folder, '*.csv'));
-files = files(~ismember({files.name}, {'scenario_info.csv', 'scenario_info.csv.csv'}));
+% Results folder
+folder = fullfile(fileparts(mfilename('fullpath')), 'Results');
 
+% Import scenario information
+info_file = fullfile(folder, 'scenario_info.csv');
+scenario_info = readtable(info_file);
+
+% Import simulation files
+files = dir(fullfile(folder, 'scenario_*.csv'));
+
+n_scenarios = length(files);
+
+if n_scenarios == 0
+    error('No scenario CSV files were found.');
+end
 n_scenarios = length(files);
 
 if n_scenarios == 0
