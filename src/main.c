@@ -23,11 +23,10 @@ int main() {
     // Emit new puffs every second to simulate continuous traffic in both lanes
     double next_emission_time = 0.0;
     double C_traffic_max = 0.0;
-
     
-    FILE *f = fopen("../matlab/Results/output.csv", "w");
+    FILE *f = fopen("matlab/Results/scenario_00.csv", "w");    
     if (f == NULL) {
-        printf("Error opening file output.csv\n");
+        printf("Error opening file scenario_00.csv\n");
         return 1;
     }
     fprintf(f, "time_s,C_background,C_traffic,C_total\n");
