@@ -40,6 +40,10 @@ function p = parameters()
     p.X_CYCLIST_0 = 0.0;                % Starting lateral position [m]
     p.X_VELO = 1.0;                     % Lateral offset of the cyclist from Lane 1 (+X is East) [m]
     p.Z_CYCLIST = 1.5;                  % Cyclist breathing/head height above ground [m]
+   
+    % --- Person at rest ---
+    p.Q_BREATH_REST = 15 / 1000 / 60;   %Standard breathing rate person at rest (SOURCE ?)
+
 
     % --- Emissions ---
     % NOx emission limit, in mg/(km * vehicle). 
@@ -51,7 +55,7 @@ function p = parameters()
     p.F_NO2 = 0.05;                 
 
     % --- Puff Model ---
-    % Minimum distance (on the Y-axis) for the puff to be fully formed [m].
+    % Minimum distance (on the X-Y-horizontal plane) for the puff to be fully formed [m].
     % This threshold ensures the Gaussian model is applied only outside the vehicle wake.
     p.DISTANCE_MIN = 50.0;          
   
