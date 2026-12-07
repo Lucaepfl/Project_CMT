@@ -10,7 +10,18 @@ function p = parameters()
             % The choice of a 1-hour session allows us to compare the cyclist's exposure 
             % to that of a person at rest over a standard commute duration, as specified 
             % in our research question.
-    p.TIME_STEP = 0.5;                  % Time step [s] (fine because the bike crosses the puff in ~1-2s)
+
+    % Simulation time step [s].
+    % Sources: Jia et al. (2025), Scientific Reports 15:18710, "Investigation of simulation parameters"
+    %            (p. 9): the time step must be small enough for a puff to overlap itself between two
+    %            evaluations, and higher speeds require a smaller step; the puff creation period must be
+    %            an integer multiple of it (pp. 9-10).
+    %          Ward et al. (2026), R package 'puff' v0.1.1, manual, simulate_sensor_mode (pp. 15-16):
+    %            default sim_dt = 1 s, puff_dt must be an integer multiple of sim_dt.
+    % Our choice: 0.1 s, because the cyclist crosses the puffs at ~8 m/s (relative speed), i.e. 0.8 m
+    %   per step, which is smaller than the puff width (sigma_y ~ 1-2 m). This is an extension of the
+    %   overlap criterion of Jia et al. (2025) (p. 9) to a moving receptor. 
+    p.TIME_STEP = 0.1;                  % Time step [s]
     p.t = 0:p.TIME_STEP:p.SIMULATION_DURATION; 
 
     % --- Traffic ---
@@ -56,11 +67,17 @@ function p = parameters()
     p.D_MIN = 50.0;                     % Minimum distance ahead [m]
     p.D_MAX = 100.0;                    % Maximum distance ahead [m]
 
-    % We emit a puff every 1 second to represent a continuous, dense traffic flow.
-    % The R package 'puff' uses a default puff emission interval (puff_dt) of 1 second (Jia et al., 2025),
-    % which is also consistent with the temporal resolution needed to capture variations in near-field
-    % atmospheric transport (Jia et al., 2026, Scientific Reports).
-    p.DT_EMISSION = 1.0;                % Interval between two puffs emitted by one vehicle [s]
+    % Interval between two puffs emitted by one vehicle [s].
+    % Sources: Jia et al. (2025), Scientific Reports 15:18710, "Investigation of simulation parameters"
+    %            (p. 9): the puff creation period Delta_p controls how well discrete puffs approximate a
+    %            continuous emission (smaller is better but costs more) and must be an integer multiple
+    %            of the time step; default 1 s, sufficient for typical emission events (p. 10).
+    %          Ward et al. (2026), R package 'puff' v0.1.1, manual, simulate_sensor_mode (p. 15):
+    %            default puff_dt = 1 s.
+    % Our choice: 0.2 s (= 2 time steps). One vehicle drives V_CAR * 0.2 = 2.5 m between two puffs, which
+    %   is of the order of 2 * sigma_y of a young puff, the overlap criterion of Jia et al. (2025) (p. 9)
+    %   applied to a moving source. 
+    p.DT_EMISSION = 0.2;                % [s]
 
     % Maximum puff lifetime [s]. Puffs older than this are removed.
     % Jia et al. (2025) use a default puff_duration of 1200 s; we use 120 s
@@ -74,24 +91,32 @@ function p = parameters()
     % diluted to contribute significantly.
     p.HALF_WINDOW = 250.0;              % [m]
 
+    % Initial puff size (effective, not the physical tailpipe diameter) [m].
+    % Values: our own assumption, chosen within the range given by Tolløse & Sørensen (2025), GMD
+    %   Discussions (preprint), Eq. 33 (p. 10), adapted from Hanna & Paine (1989):
+    %   sigma_y0 = Delta_h / 3.5, sigma_z0 = Delta_h / 2, for Delta_h = 0.5 to 2 m:
+    %   sigma_y0 = 0.14-0.57 m, sigma_z0 = 0.25-1.0 m. Delta_h itself is an assumption (in that paper
+    %   it is the plume rise of a stack).
+    % Analogy: Scire et al. (2000), CALPUFF User's Guide, Section 2.2.3 (p. 2-37): user-specified
+    %   initial dispersion coefficients sigma_yo and sigma_zo for volume sources.
+    p.SIGMA_Y0 = 0.4;                   % [m]
+    p.SIGMA_Z0 = 0.4;                   % [m]
 
-    % --- Environment ---
-    p.C_BACKGROUND = 20.0;              % Background concentration [µg/m^3] (Vaud'Air network data)
-    
     % Mixing height for the Swiss Plateau (Payerne).
     % Source: Collaud Coen et al. (2014), ACP. The planetary boundary layer height 
     % ranges from 500-1200 m in winter to 1000-2000 m in summer. A value of 1000 m 
     % is used here as a representative baseline.
     p.HM = 1000.0;                  
 
+    % --- Environment ---
+    p.C_BACKGROUND = 20.0;              % Background concentration [µg/m^3] (Vaud'Air network data)
+    
     % =====================================================================
     % SCENARIO DEFINITIONS (for sensitivity analysis)
     % =====================================================================
     
     % --- Wind Scenarios ---
-    
-    % --- Lateral Distance Scenarios (X_CYCLIST_0) ---
-    
+        
     % --- Breathing Rate Scenarios ---
     
     % --- Traffic Scenarios ---

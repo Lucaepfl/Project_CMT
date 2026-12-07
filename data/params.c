@@ -4,7 +4,7 @@ const double PI = 3.14159265358979323846;
 
 // --- General ---
 const double SIMULATION_DURATION = 3600.0;
-const double TIME_STEP = 0.5;
+const double TIME_STEP = 0.1;
 
 // --- Traffic ---
 const double V_CYCLIST = 5.0;
@@ -40,15 +40,17 @@ const double D_MIN = 50.0;
 const double D_MAX = 100.0;
 
 // Emission interval (Jia et al., 2025, default puff_dt = 1 s)
-const double DT_EMISSION = 1.0;
+const double DT_EMISSION = 0.2;
 // Maximum puff lifetime [s] (Jia et al., 2025)
 const double AGE_MAX = 120.0;
 // Half-width of spatial window around cyclist [m]
 const double HALF_WINDOW = 250.0;
+const double SIGMA_Y0 = 0.4;
+const double SIGMA_Z0 = 0.4;
+// Mixing height for the Swiss Plateau (Payerne).
+// Source: Collaud Coen et al. (2014), ACP.
+const double HM = 1000.0;
 
 // --- Environment ---
 const double C_BACKGROUND = 20.0;
 
-// Mixing height for the Swiss Plateau (Payerne).
-// Source: Collaud Coen et al. (2014), ACP.
-const double HM = 1000.0;

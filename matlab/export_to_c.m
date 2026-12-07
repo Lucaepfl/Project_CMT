@@ -50,14 +50,15 @@ function export_to_c()
     fprintf(fileID, '// Maximum puff lifetime [s] (Jia et al., 2025)\n');
     fprintf(fileID, 'const double AGE_MAX = %.1f;\n', p.AGE_MAX);
     fprintf(fileID, '// Half-width of spatial window around cyclist [m]\n');
-    fprintf(fileID, 'const double HALF_WINDOW = %.1f;\n\n', p.HALF_WINDOW);
-    
-    fprintf(fileID, '// --- Environment ---\n');
-    fprintf(fileID, 'const double C_BACKGROUND = %.1f;\n\n', p.C_BACKGROUND);
-
+    fprintf(fileID, 'const double HALF_WINDOW = %.1f;\n', p.HALF_WINDOW);
+    fprintf(fileID, 'const double SIGMA_Y0 = %.1f;\n', p.SIGMA_Y0);
+    fprintf(fileID, 'const double SIGMA_Z0 = %.1f;\n', p.SIGMA_Z0);
     fprintf(fileID, '// Mixing height for the Swiss Plateau (Payerne).\n');
     fprintf(fileID, '// Source: Collaud Coen et al. (2014), ACP.\n');
-    fprintf(fileID, 'const double HM = %.1f;\n', p.HM);
+    fprintf(fileID, 'const double HM = %.1f;\n\n', p.HM);
+   
+    fprintf(fileID, '// --- Environment ---\n');
+    fprintf(fileID, 'const double C_BACKGROUND = %.1f;\n\n', p.C_BACKGROUND);
     
     fclose(fileID);
     disp('params.c successfully generated from parameters.m with comments!');

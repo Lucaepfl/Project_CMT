@@ -38,9 +38,11 @@ extern const double D_MAX;
 extern const double DT_EMISSION;
 extern const double AGE_MAX;
 extern const double HALF_WINDOW;
+extern const double SIGMA_Y0;
+extern const double SIGMA_Z0;
+extern const double HM;
 
 // --- Environment ---
 extern const double C_BACKGROUND;
-extern const double HM;
 
 #endif
