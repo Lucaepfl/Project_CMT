@@ -36,9 +36,6 @@ const double F_NO2 = 0.0500;
 
 // --- Puff Model ---
 const double DISTANCE_MIN = 50.0;
-const double D_MIN = 50.0;
-const double D_MAX = 100.0;
-
 // Emission interval (Jia et al., 2025, default puff_dt = 1 s)
 const double DT_EMISSION = 0.2;
 // Maximum puff lifetime [s] (Jia et al., 2025)

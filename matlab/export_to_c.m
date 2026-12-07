@@ -3,8 +3,11 @@ function export_to_c()
     % Generates data/params.c from parameters.m
     p = parameters();
     
-    fileID = fopen('../data/params.c', 'w');
-    
+    fileID = fopen('data/params.c', 'w');
+    if fileID == -1
+        error('Unable to open data/params.c for writing.');
+    end
+
     fprintf(fileID, '#include "params.h"\n\n');
     fprintf(fileID, 'const double PI = 3.14159265358979323846;\n\n');
     
@@ -43,8 +46,6 @@ function export_to_c()
 
     fprintf(fileID, '// --- Puff Model ---\n');
     fprintf(fileID, 'const double DISTANCE_MIN = %.1f;\n', p.DISTANCE_MIN);
-    fprintf(fileID, 'const double D_MIN = %.1f;\n', p.D_MIN);
-    fprintf(fileID, 'const double D_MAX = %.1f;\n\n', p.D_MAX);
     fprintf(fileID, '// Emission interval (Jia et al., 2025, default puff_dt = 1 s)\n');
     fprintf(fileID, 'const double DT_EMISSION = %.1f;\n', p.DT_EMISSION);
     fprintf(fileID, '// Maximum puff lifetime [s] (Jia et al., 2025)\n');

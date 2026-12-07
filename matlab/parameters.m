@@ -32,7 +32,8 @@ function p = parameters()
     p.Z_EXHAUST = 0.5;                  % Tailpipe emission height above ground [m]
     p.TJM = 15000.0;                    % Daily traffic [veh/day]
 
-    % Time between cars [s] (used in discrete overtaking scenarios)    
+    % Time between cars [s] (used in discrete overtaking scenarios)
+        
     p.OVERTAKING_RATE = 5.0;       
     p.N_CARS = floor(p.SIMULATION_DURATION / p.OVERTAKING_RATE); % Number of cars
 
@@ -50,6 +51,10 @@ function p = parameters()
     p.X_CYCLIST_0 = 0.0;                % Starting lateral position [m]
     p.X_VELO = 1.0;                     % Lateral offset of the cyclist from Lane 1 (+X is East) [m]
     p.Z_CYCLIST = 1.5;                  % Cyclist breathing/head height above ground [m]
+   
+    % --- Person at rest ---
+    p.Q_BREATH_REST = 15 / 1000 / 60;   %Standard breathing rate person at rest (SOURCE ?)
+
 
     % --- Emissions ---
     % NOx emission limit, in mg/(km * vehicle). 
@@ -61,11 +66,10 @@ function p = parameters()
     p.F_NO2 = 0.05;                 
 
     % --- Puff Model ---
-    % Minimum distance (on the Y-axis) for the puff to be fully formed [m].
+    % Minimum distance (on the X-Y-horizontal plane) for the puff to be fully formed [m].
     % This threshold ensures the Gaussian model is applied only outside the vehicle wake.
     p.DISTANCE_MIN = 50.0;          
-    p.D_MIN = 50.0;                     % Minimum distance ahead [m]
-    p.D_MAX = 100.0;                    % Maximum distance ahead [m]
+  
 
     % Interval between two puffs emitted by one vehicle [s].
     % Sources: Jia et al. (2025), Scientific Reports 15:18710, "Investigation of simulation parameters"
