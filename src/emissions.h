@@ -1,6 +1,6 @@
 #ifndef EMISSIONS_H
 #define EMISSIONS_H
 
-double emissions(double dt_emission);
+double emissions(double DT_EMISSION);
 
 #endif
