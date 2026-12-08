@@ -58,12 +58,18 @@ function p = parameters()
 
     % --- Emissions ---
     % NOx emission limit, in mg/(km * vehicle). 
-    % (Euro 6 : 80). Source : Petersen (1975).
-    p.E_NOX = 80.0;    
-                 
-    % Fraction of NOx emitted directly as NO2 (Euro 6) (dimensionless).
-    % Source: NAEI (2026).
-    p.F_NO2 = 0.05;                 
+    % Source: NAEI (2026), Primary NO2 Emission Factors for Road Vehicles, Base 2026 (v1.1,
+    %   March 2026), UK National Atmospheric Emissions Inventory, sheet 'By Euro':
+    %   Euro 6 petrol cars 0.043, Euro 6 diesel cars 0.245.
+    % TO CHANGE: choose petrol, diesel or a fleet mix, and keep E_NOX consistent with it
+    %   (60 mg/km petrol, 80 mg/km diesel).
+    p.E_NOX = 60.0;
+
+    % Fraction of NOx emitted directly as NO2 (dimensionless).
+    % Source: NAEI (2026), Primary NO2 Emission Factors for Road Vehicles, Base 2026 (v1.1,
+    %   March 2026), UK National Atmospheric Emissions Inventory, sheet 'By Euro':
+    %   Euro 6 petrol cars 0.043, Euro 6 diesel cars 0.245.
+    p.F_NO2 = 0.043;
 
     % --- Puff Model ---
     % Minimum distance (on the X-Y-horizontal plane) for the puff to be fully formed [m].
@@ -118,11 +124,32 @@ function p = parameters()
     % =====================================================================
     % SCENARIO DEFINITIONS (for sensitivity analysis)
     % =====================================================================
-    
-    % --- Wind Scenarios ---
-        
-    % --- Breathing Rate Scenarios ---
-    
-    % --- Traffic Scenarios ---
 
+    % Each scenario overrides the default parameters. Fields not specified
+    % use the default value (defined above).
+
+    % Naming convention:
+    %       00 = standard (default values, no override)
+    %       01 = strong wind
+    %       02 = weak wind
+    %       03 = diesel fleet
+    %       04 = evening (18h, C_background = 24 ug/m3)
+    %       05 = morning (7h, C_background = 25 ug/m3)
+    %       06 = midday (11h, C_background = 14 ug/m3)
+    %       07 = close pass (X_VELO = 0.5 m)
+    %       08 = far pass (X_VELO = 2.0 m)
+    %       09 = artery, 4 lanes (2 same direction, 2 oncoming)
+
+   
+    p.scenarios = {
+        struct('name', 'standard',    'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_VELO', 1.0);
+        struct('name', 'strong_wind', 'WIND_X', 2.5,  'WIND_Y', -6.0,  'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_VELO', 1.0);
+        struct('name', 'weak_wind',   'WIND_X', 0.5,  'WIND_Y', -1.2,  'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_VELO', 1.0);
+        struct('name', 'diesel_mix',  'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 80, 'F_NO2', 0.245, 'C_BACKGROUND', 20, 'X_VELO', 1.0);
+        struct('name', 'evening',     'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 24, 'X_VELO', 1.0);
+        struct('name', 'morning',     'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 25, 'X_VELO', 1.0);
+        struct('name', 'midday',      'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 14, 'X_VELO', 1.0);
+        struct('name', 'close_pass',  'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_VELO', 0.5);
+        struct('name', 'far_pass',    'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_VELO', 2.0);
+        struct('name', 'artery_4_lanes', 'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_VELO', 0.0, 'TJM', 35000, 'LANES_X', [-1 -3.5 -6 -8.5], 'LANES_DIR', [1 1 -1 -1]);        };
 end

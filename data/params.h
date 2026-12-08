@@ -27,6 +27,9 @@ extern const double X_CYCLIST_0;
 extern const double X_VELO;
 extern const double Z_CYCLIST;
 
+// --- Person at rest ---
+extern const double Q_BREATH_REST;
+
 // --- Emissions ---
 extern const double E_NOX;
 extern const double F_NO2;
@@ -42,5 +45,10 @@ extern const double HM;
 
 // --- Environment ---
 extern const double C_BACKGROUND;
+
+// --- Lanes ---
+extern const int N_LANES;
+extern const double LANES_X[];
+extern const int LANES_DIR[];
 
 #endif

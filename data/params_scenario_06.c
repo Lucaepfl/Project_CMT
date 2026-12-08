@@ -1,0 +1,53 @@
+#include "params.h"
+
+// Scenario 06: midday
+
+const double PI = 3.14159265358979323846;
+
+// --- General ---
+const double SIMULATION_DURATION = 3600;
+const double TIME_STEP = 0.1;
+
+// --- Traffic ---
+const double V_CYCLIST = 5;
+const double V_CAR = 12.5;
+const double X_CAR_SAME_DIR = 0;
+const double X_CAR_OPPOSITE = 5;
+const double Z_EXHAUST = 0.5;
+const double TJM = 15000;
+const double OVERTAKING_RATE = 5;
+
+// --- Wind ---
+const double V_WIND = 3.331561196;
+const double WIND_X = 1.27;
+const double WIND_Y = -3.08;
+
+// --- Cyclist ---
+const double Q_BREATH = 0.000485;
+const double X_CYCLIST_0 = 0;
+const double X_VELO = 1;
+const double Z_CYCLIST = 1.5;
+
+// --- Person at rest ---
+const double Q_BREATH_REST = 0.00025;
+
+// --- Emissions ---
+const double E_NOX = 60;
+const double F_NO2 = 0.043;
+
+// --- Puff Model ---
+const double DISTANCE_MIN = 50;
+const double DT_EMISSION = 0.2;
+const double AGE_MAX = 120;
+const double HALF_WINDOW = 250;
+const double SIGMA_Y0 = 0.4;
+const double SIGMA_Z0 = 0.4;
+const double HM = 1000;
+
+// --- Environment ---
+const double C_BACKGROUND = 14;
+
+// --- Lanes ---
+const int N_LANES = 2;
+const double LANES_X[2] = {0, 5};
+const int LANES_DIR[2] = {1, -1};

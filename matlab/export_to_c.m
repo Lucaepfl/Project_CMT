@@ -1,66 +1,138 @@
 function export_to_c()
-    
-    % Generates data/params.c from parameters.m
-    p = parameters();
-    
-    fileID = fopen('data/params.c', 'w');
-    if fileID == -1
-        error('Unable to open data/params.c for writing.');
+
+    % Generates:
+    %   data/params.h                 (extern declarations, common to all scenarios)
+    %   data/params_scenario_XX.c     (XX = 00 for the 1st scenario, 01 for the 2nd, ...)
+    %
+    % Each scenario file contains ALL parameters: the defaults of parameters.m,
+    % overridden by the fields given in the scenario struct.
+    %
+    % Lanes: N_LANES, LANES_X[] (lateral position of each lane [m]) and LANES_DIR[]
+    % (+1 = same direction as the cyclist, -1 = oncoming). If a scenario does not define
+    % LANES_X / LANES_DIR, there are 2 lanes: X_CAR_SAME_DIR (+1) and X_CAR_OPPOSITE (-1).
+
+    % --- Resolve paths relative to this script, not to the current directory ---
+    script_dir   = fileparts(mfilename('fullpath'));
+    project_root = fileparts(script_dir);
+    data_dir     = fullfile(project_root, 'data');
+    if ~exist(data_dir, 'dir')
+        error('Data directory not found: %s', data_dir);
     end
 
-    fprintf(fileID, '#include "params.h"\n\n');
-    fprintf(fileID, 'const double PI = 3.14159265358979323846;\n\n');
-    
-    fprintf(fileID, '// --- General ---\n');
-    fprintf(fileID, 'const double SIMULATION_DURATION = %.1f;\n', p.SIMULATION_DURATION);
-    fprintf(fileID, 'const double TIME_STEP = %.1f;\n\n', p.TIME_STEP);
-    
-    fprintf(fileID, '// --- Traffic ---\n');
-    fprintf(fileID, 'const double V_CYCLIST = %.1f;\n', p.V_CYCLIST);
-    fprintf(fileID, 'const double V_CAR = %.1f;\n', p.V_CAR);
-    fprintf(fileID, 'const double X_CAR_SAME_DIR = %.1f;\n', p.X_CAR_SAME_DIR);
-    fprintf(fileID, 'const double X_CAR_OPPOSITE = %.1f;\n', p.X_CAR_OPPOSITE);
-    fprintf(fileID, 'const double Z_EXHAUST = %.1f;\n', p.Z_EXHAUST);
-    fprintf(fileID, 'const double TJM = %.1f;\n', p.TJM);
-    fprintf(fileID, 'const double OVERTAKING_RATE = %.1f;\n\n', p.OVERTAKING_RATE);
-    
-    fprintf(fileID, '// --- Wind ---\n');
-    fprintf(fileID, '// Wind decomposition for NNW wind (approx. 337.5).\n');
-    fprintf(fileID, '// Total wind speed ~3.33 m/s (12 km/h).\n');
-    fprintf(fileID, 'const double V_WIND = %.2f;\n', p.V_WIND);
-    fprintf(fileID, 'const double WIND_X = %.2f;\n', p.WIND_X);
-    fprintf(fileID, 'const double WIND_Y = %.2f;\n\n', p.WIND_Y);
-    
-    fprintf(fileID, '// --- Cyclist ---\n');
-    fprintf(fileID, 'const double Q_BREATH = %.10f;\n', p.Q_BREATH);
-    fprintf(fileID, 'const double X_CYCLIST_0 = %.1f;\n', p.X_CYCLIST_0);
-    fprintf(fileID, 'const double X_VELO = %.1f;\n', p.X_VELO);
-    fprintf(fileID, 'const double Z_CYCLIST = %.1f;\n\n', p.Z_CYCLIST);
+    p = parameters();
 
-    fprintf(fileID, '// --- Emissions ---\n');
-    fprintf(fileID, '// NOx emission limit.\n');
-    fprintf(fileID, '// Source : TO CITE.\n');
-    fprintf(fileID, 'const double E_NOX = %.1f;\n', p.E_NOX);
-    fprintf(fileID, 'const double F_NO2 = %.4f;\n\n', p.F_NO2);
+    % List of exported parameters, in order. Entries starting with '%' are section titles.
+    % The SAME list is used for params.h and for the .c files, so they can never differ.
+    names = {
+        '% --- General ---'
+        'SIMULATION_DURATION'
+        'TIME_STEP'
+        '% --- Traffic ---'
+        'V_CYCLIST'
+        'V_CAR'
+        'X_CAR_SAME_DIR'
+        'X_CAR_OPPOSITE'
+        'Z_EXHAUST'
+        'TJM'
+        'OVERTAKING_RATE'
+        '% --- Wind ---'
+        'V_WIND'
+        'WIND_X'
+        'WIND_Y'
+        '% --- Cyclist ---'
+        'Q_BREATH'
+        'X_CYCLIST_0'
+        'X_VELO'
+        'Z_CYCLIST'
+        '% --- Person at rest ---'
+        'Q_BREATH_REST'
+        '% --- Emissions ---'
+        'E_NOX'
+        'F_NO2'
+        '% --- Puff Model ---'
+        'DISTANCE_MIN'
+        'DT_EMISSION'
+        'AGE_MAX'
+        'HALF_WINDOW'
+        'SIGMA_Y0'
+        'SIGMA_Z0'
+        'HM'
+        '% --- Environment ---'
+        'C_BACKGROUND'
+    };
 
+    % --- 1. params.h ---
+    fid = fopen(fullfile(data_dir, 'params.h'), 'w');
+    if fid == -1, error('Unable to open params.h for writing.'); end
+    fprintf(fid, '#ifndef PARAMS_H\n#define PARAMS_H\n\n');
+    fprintf(fid, 'extern const double PI;\n');
+    for i = 1:numel(names)
+        if names{i}(1) == '%'
+            fprintf(fid, '\n// %s\n', strtrim(names{i}(2:end)));
+        else
+            fprintf(fid, 'extern const double %s;\n', names{i});
+        end
+    end
+    fprintf(fid, '\n// --- Lanes ---\n');
+    fprintf(fid, 'extern const int N_LANES;\n');
+    fprintf(fid, 'extern const double LANES_X[];\n');
+    fprintf(fid, 'extern const int LANES_DIR[];\n');
+    fprintf(fid, '\n#endif\n');
+    fclose(fid);
 
-    fprintf(fileID, '// --- Puff Model ---\n');
-    fprintf(fileID, 'const double DISTANCE_MIN = %.1f;\n', p.DISTANCE_MIN);
-    fprintf(fileID, '// Emission interval (Jia et al., 2025, default puff_dt = 1 s)\n');
-    fprintf(fileID, 'const double DT_EMISSION = %.1f;\n', p.DT_EMISSION);
-    fprintf(fileID, '// Maximum puff lifetime [s] (Jia et al., 2025)\n');
-    fprintf(fileID, 'const double AGE_MAX = %.1f;\n', p.AGE_MAX);
-    fprintf(fileID, '// Half-width of spatial window around cyclist [m]\n');
-    fprintf(fileID, 'const double HALF_WINDOW = %.1f;\n', p.HALF_WINDOW);
-    fprintf(fileID, 'const double SIGMA_Y0 = %.1f;\n', p.SIGMA_Y0);
-    fprintf(fileID, 'const double SIGMA_Z0 = %.1f;\n', p.SIGMA_Z0);
-    fprintf(fileID, '// Mixing height for the Swiss Plateau (Payerne).\n');
-    fprintf(fileID, '// Source: Collaud Coen et al. (2014), ACP.\n');
-    fprintf(fileID, 'const double HM = %.1f;\n\n', p.HM);
-   
-    fprintf(fileID, '// --- Environment ---\n');
-    fprintf(fileID, 'const double C_BACKGROUND = %.1f;\n\n', p.C_BACKGROUND);
-    
-    fclose(fileID);
-    disp('params.c successfully generated from parameters.m with comments!');
+    % --- 2. one params_scenario_XX.c per scenario ---
+    for s = 1:numel(p.scenarios)
+        sc = p.scenarios{s};
+        id = s - 1;                       % 00 = first scenario (standard)
+
+        % Defaults (2 lanes), then overrides: every field of the scenario except 'name'
+        q = p;
+        q.LANES_X   = [p.X_CAR_SAME_DIR, p.X_CAR_OPPOSITE];
+        q.LANES_DIR = [1, -1];
+        over = setdiff(fieldnames(sc), {'name'});
+        for i = 1:numel(over)
+            q.(over{i}) = sc.(over{i});
+        end
+
+        if numel(q.LANES_X) ~= numel(q.LANES_DIR)
+            error('Scenario %s: LANES_X and LANES_DIR must have the same length.', sc.name);
+        end
+
+        % V_WIND must follow WIND_X / WIND_Y
+        q.V_WIND = hypot(q.WIND_X, q.WIND_Y);
+
+        filename = fullfile(data_dir, sprintf('params_scenario_%02d.c', id));
+        fid = fopen(filename, 'w');
+        if fid == -1, error('Unable to open %s for writing.', filename); end
+
+        fprintf(fid, '#include "params.h"\n\n');
+        fprintf(fid, '// Scenario %02d: %s\n\n', id, sc.name);
+        fprintf(fid, 'const double PI = 3.14159265358979323846;\n');
+
+        for i = 1:numel(names)
+            if names{i}(1) == '%'
+                fprintf(fid, '\n// %s\n', strtrim(names{i}(2:end)));
+            else
+                if ~isfield(q, names{i})
+                    error('Parameter %s is missing in parameters.m', names{i});
+                end
+                fprintf(fid, 'const double %s = %.10g;\n', names{i}, q.(names{i}));
+            end
+        end
+
+        % Lanes
+        nl   = numel(q.LANES_X);
+        xs   = strjoin(arrayfun(@(v) sprintf('%.10g', v), q.LANES_X,   'UniformOutput', false), ', ');
+        dirs = strjoin(arrayfun(@(v) sprintf('%d', v),    q.LANES_DIR, 'UniformOutput', false), ', ');
+        fprintf(fid, '\n// --- Lanes ---\n');
+        fprintf(fid, 'const int N_LANES = %d;\n', nl);
+        fprintf(fid, 'const double LANES_X[%d] = {%s};\n', nl, xs);
+        fprintf(fid, 'const int LANES_DIR[%d] = {%s};\n', nl, dirs);
+        fclose(fid);
+
+        fprintf('  Generated %s (%s, %d lanes, V_WIND = %.2f m/s)\n', ...
+                sprintf('params_scenario_%02d.c', id), sc.name, nl, q.V_WIND);
+    end
+
+    disp('params.h and all params_scenario_XX.c files successfully generated!');
 end

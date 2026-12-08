@@ -15,18 +15,21 @@ int main() {
     static Puff puffs[MAX_PUFFS];   // MAX_PUFFS comes from traffic.h
     int num_puffs = 0;
 
-    // Traffic: TJM is split equally between the two directions.
-    // q [veh/s per lane], spacing [m] between two consecutive vehicles of the same lane.
-    double q_lane = (TJM / 2.0) / 86400.0;
+    // Traffic: TJM is split equally between all the lanes (N_LANES = 2 in scenarios 00-08,
+    // 4 in scenario 09). q [veh/s per lane], spacing [m] between two consecutive vehicles
+    // of the same lane.
+    double q_lane = (TJM / N_LANES) / 86400.0;
     double spacing = V_CAR / q_lane;
 
-    // Emit new puffs every second to simulate continuous traffic in both lanes
+    // Emit new puffs every DT_EMISSION seconds to simulate continuous traffic in all lanes
     double next_emission_time = 0.0;
     double C_traffic_max = 0.0;
     
-    FILE *f = fopen("matlab/Results/scenario_00.csv", "w");    
+    char filename[256];
+    snprintf(filename, sizeof(filename), "matlab/Results/scenario_%02d.csv", SCENARIO_ID);
+    FILE *f = fopen(filename, "w");
     if (f == NULL) {
-        printf("Error opening file scenario_00.csv\n");
+        printf("Error opening file %s\n", filename);
         return 1;
     }
     fprintf(f, "time_s,C_background,C_traffic,C_total\n");
@@ -42,16 +45,20 @@ int main() {
             }
             num_puffs = k;
 
-            // Lane 1: same direction as the cyclist (x = 0, +Y)
-            emit_lane(puffs, &num_puffs, t, y_cyclist, X_CAR_SAME_DIR, +1, spacing);
-            
-            // Lane 2: oncoming traffic (x = 5.0, -Y)
-            emit_lane(puffs, &num_puffs, t, y_cyclist, X_CAR_OPPOSITE, -1, spacing);
+            // All lanes. Lateral position and direction come from params_scenario_XX.c:
+            //   scenarios 00-08: lane 0 = same direction (x = 0), lane 1 = oncoming (x = 5)
+            //   scenario 09 (artery): 2 lanes same direction + 2 lanes oncoming
+            for (int i = 0; i < N_LANES; i++) {
+                // Stagger the lanes along Y so that vehicles of different lanes are not side by side
+                // (lane 0 keeps phase 0, so results of the 2-lane scenarios are unchanged)
+                double phase = (double) i * spacing / N_LANES;
+                emit_lane(puffs, &num_puffs, t, y_cyclist, LANES_X[i], LANES_DIR[i], spacing, phase);
+            }
 
             next_emission_time += DT_EMISSION;
         }
 
-        // Concentration at the cyclist: sum over all puffs (both lanes)
+        // Concentration at the cyclist: sum over all puffs (all lanes)
         double C_traffic_total_mg = 0.0;
         for (int i = 0; i < num_puffs; i++) {
             C_traffic_total_mg += calc_puff_concentration(puffs[i], t, x_cyclist, y_cyclist, Z_CYCLIST);        
