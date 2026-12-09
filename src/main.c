@@ -46,11 +46,12 @@ int main() {
             num_puffs = k;
 
             // All lanes. Lateral position and direction come from params_scenario_XX.c:
-            //   scenarios 00-08: lane 0 = same direction (x = 0), lane 1 = oncoming (x = 5)
+            //   scenarios 00-08: lane 0 = same direction (x = 1), lane 1 = oncoming (x = 5)
             //   scenario 09 (artery): 2 lanes same direction + 2 lanes oncoming
             for (int i = 0; i < N_LANES; i++) {
-                // Stagger the lanes along Y so that vehicles of different lanes are not side by side
-                // (lane 0 keeps phase 0, so results of the 2-lane scenarios are unchanged)
+                // Stagger the lanes along Y so that vehicles of different lanes are not side by side.
+                // Lane 0 has phase 0; lane i has phase i * spacing / N_LANES, which spreads
+                // the lanes evenly along the road and avoids artificial simultaneous peaks.                
                 double phase = (double) i * spacing / N_LANES;
                 emit_lane(puffs, &num_puffs, t, y_cyclist, LANES_X[i], LANES_DIR[i], spacing, phase);
             }
@@ -73,6 +74,7 @@ int main() {
         fprintf(f, "%.1f, %.2f, %.12e, %.12e\n", t, C_BACKGROUND, C_traffic_ug, C_total);
         t += TIME_STEP;
     }
+    
     fclose(f);
     printf("Simulation completed. Max C_traffic = %.3e ug/m3\n", C_traffic_max);
     return 0;

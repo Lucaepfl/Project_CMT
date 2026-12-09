@@ -47,8 +47,11 @@ function export_to_c()
         '% --- Person at rest ---'
         'Q_BREATH_REST'
         '% --- Emissions ---'
-        'E_NOX'
-        'F_NO2'
+        'E_NOX_PETROL'
+        'E_NOX_DIESEL'
+        'F_NO2_PETROL'
+        'F_NO2_DIESEL'
+        'DIESEL_SHARE'        
         '% --- Puff Model ---'
         'DISTANCE_MIN'
         'DT_EMISSION'
@@ -95,13 +98,17 @@ function export_to_c()
 
         % Defaults (2 lanes), then overrides: every field of the scenario except 'name'
         q = p;
-        q.LANES_X   = [p.X_CAR_SAME_DIR, p.X_CAR_OPPOSITE];
-        q.LANES_DIR = [1, -1];
         over = setdiff(fieldnames(sc), {'name'});
         for i = 1:numel(over)
             q.(over{i}) = sc.(over{i});
         end
-
+        
+        % Compute LANES_X / LANES_DIR AFTER overrides
+        if ~isfield(sc, 'LANES_X')
+            q.LANES_X   = [q.X_CAR_SAME_DIR, q.X_CAR_OPPOSITE];
+            q.LANES_DIR = [1, -1];
+        end
+        
         if numel(q.LANES_X) ~= numel(q.LANES_DIR)
             error('Scenario %s: LANES_X and LANES_DIR must have the same length.', sc.name);
         end

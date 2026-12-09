@@ -16,8 +16,13 @@ $(TARGET): $(SRC)
 	mkdir -p bin
 	$(CC) $(CFLAGS) $(SRC) -o $(TARGET) $(LIBS)
 
+# Clean only the binaries (keep the CSV results)
 clean:
+	rm -rf bin
+
+# Clean everything (binaries + CSV results)
+clean-all:
 	rm -rf bin
 	rm -f matlab/Results/scenario_*.csv
 
-.PHONY: all clean
+.PHONY: all clean clean-all

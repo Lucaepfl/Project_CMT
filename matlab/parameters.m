@@ -53,23 +53,29 @@ function p = parameters()
     p.Z_CYCLIST = 1.5;                  % Cyclist breathing/head height above ground [m]
    
     % --- Person at rest ---
-    p.Q_BREATH_REST = 15 / 1000 / 60;   % Standard breathing rate person at rest (SOURCE ?)
-
-
+    % --- Person at rest ---
+    % Resting minute ventilation for an adult (sedentary/passive, awake).
+    % Source: US EPA, Exposure Factors Handbook (2011), Chapter 6 "Inhalation Rates",
+    %   Table 6-2 (Short-Term Exposure Values), "Sedentary/Passive":
+    %   21-31 years: 4.2 L/min, 31-41 years: 4.3 L/min, 41-51 years: 4.8 L/min.
+    % We use 4.3 L/min (31-41 years) as a representative value for the active
+    % adult population (most urban cyclists are 20-40 years old).
+    p.Q_BREATH_REST = 4.3 / 1000 / 60;   % [m^3/s] (4.3 L/min)
+    
     % --- Emissions ---
-    % NOx emission limit, in mg/(km * vehicle). 
+    % Petrol (Euro 6): E_NOX_petrol = 60 mg/km, F_NO2_petrol = 0.043
+    % Diesel (Euro 6): E_NOX_diesel = 80 mg/km, F_NO2_diesel = 0.245
     % Source: NAEI (2026), Primary NO2 Emission Factors for Road Vehicles, Base 2026 (v1.1,
     %   March 2026), UK National Atmospheric Emissions Inventory, sheet 'By Euro':
     %   Euro 6 petrol cars 0.043, Euro 6 diesel cars 0.245.
-    % TO CHANGE: choose petrol, diesel or a fleet mix, and keep E_NOX consistent with it
-    %   (60 mg/km petrol, 80 mg/km diesel).
-    p.E_NOX = 60.0;
+    p.E_NOX_PETROL = 60.0;      % [mg/(km*veh)]
+    p.E_NOX_DIESEL = 80.0;      % [mg/(km*veh)]
+    p.F_NO2_PETROL = 0.043;     % [-]
+    p.F_NO2_DIESEL = 0.245;     % [-]
 
-    % Fraction of NOx emitted directly as NO2 (dimensionless).
-    % Source: NAEI (2026), Primary NO2 Emission Factors for Road Vehicles, Base 2026 (v1.1,
-    %   March 2026), UK National Atmospheric Emissions Inventory, sheet 'By Euro':
-    %   Euro 6 petrol cars 0.043, Euro 6 diesel cars 0.245.
-    p.F_NO2 = 0.043;
+    % Fraction of diesel cars in the fleet (0 = 100% petrol, 1 = 100% diesel).
+    % Default: 20% diesel (typical Swiss fleet mix, 2026).
+    p.DIESEL_SHARE = 0.20;      % [-]
 
     % --- Puff Model ---
     % Minimum distance (on the X-Y-horizontal plane) for the puff to be fully formed [m].
@@ -139,28 +145,27 @@ function p = parameters()
     % use the default value (defined above).
 
     % Naming convention:
-    %       00 = standard (default values, no override)
-    %       01 = strong wind
-    %       02 = weak wind
-    %       03 = diesel fleet
-    %       04 = evening (18h, C_background = 24 ug/m3)
-    %       05 = morning (7h, C_background = 25 ug/m3)
-    %       06 = midday (11h, C_background = 14 ug/m3)
-    %       07 = close pass (lateral distance between X_VELO and X_CAR_SAME_DIR : 0.5 m)
-    %       08 = far pass (lateral distance between X_VELO and X_CAR_SAME_DIR : 2.0 m)
-    %       09 = artery, 4 lanes (2 same direction, 2 oncoming)
+    %   00 = standard (20% diesel)
+    %   01 = strong wind (20% diesel)
+    %   02 = weak wind (20% diesel)
+    %   03 = diesel-heavy fleet (30% diesel)
+    %   04 = evening (20% diesel, C_background = 24)
+    %   05 = morning (20% diesel, C_background = 25)
+    %   06 = midday (20% diesel, C_background = 14)
+    %   07 = close pass (20% diesel, X_CAR_SAME_DIR = 0.5)
+    %   08 = far pass (20% diesel, X_CAR_SAME_DIR = 2.0)
+    %   09 = artery, 4 lanes (20% diesel, TJM = 35000)
 
-   
     p.scenarios = {
-        struct('name', 'standard',    'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20);
-        struct('name', 'strong_wind', 'WIND_X', 2.5,  'WIND_Y', -6.0,  'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'STAB', 'B');
-        struct('name', 'weak_wind',   'WIND_X', 0.5,  'WIND_Y', -1.2,  'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'STAB', 'E');
-        struct('name', 'diesel_mix',  'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 80, 'F_NO2', 0.245, 'C_BACKGROUND', 20);
-        struct('name', 'evening',     'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 24);
-        struct('name', 'morning',     'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 25);
-        struct('name', 'midday',      'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 14);
-        struct('name', 'close_pass',  'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_CAR_SAME_DIR', 0.5, 'X_CAR_OPPOSITE', 4.5);
-        struct('name', 'far_pass',    'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_CAR_SAME_DIR', 2.0, 'X_CAR_OPPOSITE', 6.0);
-        struct('name', 'artery_4_lanes', 'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'TJM', 35000, 'LANES_X', [1, 3.5, 6, 8.5], 'LANES_DIR', [1, 1, -1, -1]);
+        struct('name', 'standard',    'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 20);
+        struct('name', 'strong_wind', 'WIND_X', 2.5,  'WIND_Y', -6.0,  'C_BACKGROUND', 20, 'STAB', 'B');
+        struct('name', 'weak_wind',   'WIND_X', 0.5,  'WIND_Y', -1.2,  'C_BACKGROUND', 20, 'STAB', 'E');
+        struct('name', 'diesel_heavy','WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 20, 'DIESEL_SHARE', 0.30);
+        struct('name', 'evening',     'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 24);
+        struct('name', 'morning',     'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 25);
+        struct('name', 'midday',      'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 14);
+        struct('name', 'close_pass',  'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 20, 'X_CAR_SAME_DIR', 0.5, 'X_CAR_OPPOSITE', 4.5);
+        struct('name', 'far_pass',    'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 20, 'X_CAR_SAME_DIR', 2.0, 'X_CAR_OPPOSITE', 6.0);
+        struct('name', 'artery_4_lanes', 'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 20, 'TJM', 35000, 'LANES_X', [1, 3.5, 6, 8.5], 'LANES_DIR', [1, 1, -1, -1]);
     };
 end

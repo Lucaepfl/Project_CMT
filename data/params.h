@@ -4,6 +4,7 @@
 extern const double PI;
 extern const int SCENARIO_ID;
 
+
 // --- General ---
 extern const double SIMULATION_DURATION;
 extern const double TIME_STEP;
@@ -32,8 +33,11 @@ extern const double Z_CYCLIST;
 extern const double Q_BREATH_REST;
 
 // --- Emissions ---
-extern const double E_NOX;
-extern const double F_NO2;
+extern const double E_NOX_PETROL;
+extern const double E_NOX_DIESEL;
+extern const double F_NO2_PETROL;
+extern const double F_NO2_DIESEL;
+extern const double DIESEL_SHARE;
 
 // --- Puff Model ---
 extern const double DISTANCE_MIN;

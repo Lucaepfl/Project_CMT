@@ -66,10 +66,17 @@ double calc_puff_concentration(Puff p, double t_now, double x_recept, double y_r
         {0.063, 0.9, 0.77,    0.42}   // F
     };
 
-double a_y = STAB_COEFFS[STAB-1][0];
-double b_y = STAB_COEFFS[STAB-1][1];
-double a_z = STAB_COEFFS[STAB-1][2];
-double b_z = STAB_COEFFS[STAB-1][3];
+    // Safety check: STAB must be in [1, 6]
+    if (STAB < 1 || STAB > 6) {
+        fprintf(stderr, "Error: STAB = %d is invalid (must be 1-6)\n", STAB);
+        return 0.0;
+    }
+    
+    double a_y = STAB_COEFFS[STAB-1][0];
+    double b_y = STAB_COEFFS[STAB-1][1];
+    double a_z = STAB_COEFFS[STAB-1][2];
+    double b_z = STAB_COEFFS[STAB-1][3];
+
     // Power-law growth combined in quadrature with initial puff size.
     // Power-law form sigma = a * x^b (x in m):
     //   Source: Scire et al. (1984), MESOPUFF II, Eq. 2-31 (p. 26);

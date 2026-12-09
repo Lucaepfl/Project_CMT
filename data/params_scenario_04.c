@@ -12,7 +12,7 @@ const double TIME_STEP = 0.1;
 // --- Traffic ---
 const double V_CYCLIST = 5;
 const double V_CAR = 12.5;
-const double X_CAR_SAME_DIR = 0;
+const double X_CAR_SAME_DIR = 1;
 const double X_CAR_OPPOSITE = 5;
 const double Z_EXHAUST = 0.5;
 const double TJM = 15000;
@@ -26,15 +26,18 @@ const double WIND_Y = -3.08;
 // --- Cyclist ---
 const double Q_BREATH = 0.000485;
 const double X_CYCLIST_0 = 0;
-const double X_VELO = 1;
+const double X_VELO = 0;
 const double Z_CYCLIST = 1.5;
 
 // --- Person at rest ---
-const double Q_BREATH_REST = 0.00025;
+const double Q_BREATH_REST = 7.166666667e-05;
 
 // --- Emissions ---
-const double E_NOX = 60;
-const double F_NO2 = 0.043;
+const double E_NOX_PETROL = 60;
+const double E_NOX_DIESEL = 80;
+const double F_NO2_PETROL = 0.043;
+const double F_NO2_DIESEL = 0.245;
+const double DIESEL_SHARE = 0.2;
 
 // --- Puff Model ---
 const double DISTANCE_MIN = 50;
@@ -43,6 +46,7 @@ const double AGE_MAX = 120;
 const double HALF_WINDOW = 250;
 const double SIGMA_Y0 = 0.4;
 const double SIGMA_Z0 = 0.4;
+const int STAB = 4;   // D
 const double HM = 1000;
 
 // --- Environment ---
@@ -50,5 +54,5 @@ const double C_BACKGROUND = 24;
 
 // --- Lanes ---
 const int N_LANES = 2;
-const double LANES_X[2] = {0, 5};
+const double LANES_X[2] = {1, 5};
 const int LANES_DIR[2] = {1, -1};
