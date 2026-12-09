@@ -3,6 +3,7 @@
 // Scenario 02: weak_wind
 
 const double PI = 3.14159265358979323846;
+const int SCENARIO_ID = 2;
 
 // --- General ---
 const double SIMULATION_DURATION = 3600;

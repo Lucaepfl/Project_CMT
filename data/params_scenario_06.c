@@ -3,6 +3,7 @@
 // Scenario 06: midday
 
 const double PI = 3.14159265358979323846;
+const int SCENARIO_ID = 6;
 
 // --- General ---
 const double SIMULATION_DURATION = 3600;

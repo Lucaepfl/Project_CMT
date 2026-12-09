@@ -55,13 +55,21 @@ double calc_puff_concentration(Puff p, double t_now, double x_recept, double y_r
     if (sqrt(sep_x * sep_x + sep_y * sep_y) < DISTANCE_MIN) return 0.0;
 
     // --- Dispersion parameters ---
-    // Puff growth rate coefficients for Stability Class D (Neutral).
-    // Source: Scire et al. (1984). User's Guide to the MESOPUFF II Model, Table 6 (p. 28).
-    double a_y = 0.13;
-    double b_y = 0.9;
-    double a_z = 0.57;
-    double b_z = 0.58;
+    // Stability class coefficients (Scire et al., 1984, MESOPUFF II, Table 6, p. 28)
+    // STAB is an index: 1=A, 2=B, 3=C, 4=D, 5=E, 6=F
+    static const double STAB_COEFFS[6][4] = {
+        {0.36,  0.9, 0.00023, 2.10},  // A
+        {0.25,  0.9, 0.058,   1.09},  // B
+        {0.19,  0.9, 0.11,    0.91},  // C
+        {0.13,  0.9, 0.57,    0.58},  // D
+        {0.096, 0.9, 0.85,    0.47},  // E
+        {0.063, 0.9, 0.77,    0.42}   // F
+    };
 
+double a_y = STAB_COEFFS[STAB-1][0];
+double b_y = STAB_COEFFS[STAB-1][1];
+double a_z = STAB_COEFFS[STAB-1][2];
+double b_z = STAB_COEFFS[STAB-1][3];
     // Power-law growth combined in quadrature with initial puff size.
     // Power-law form sigma = a * x^b (x in m):
     //   Source: Scire et al. (1984), MESOPUFF II, Eq. 2-31 (p. 26);

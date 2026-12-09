@@ -3,6 +3,7 @@
 // Scenario 05: morning
 
 const double PI = 3.14159265358979323846;
+const int SCENARIO_ID = 5;
 
 // --- General ---
 const double SIMULATION_DURATION = 3600;

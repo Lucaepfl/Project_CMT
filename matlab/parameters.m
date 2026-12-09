@@ -27,8 +27,8 @@ function p = parameters()
     % --- Traffic ---
     p.V_CYCLIST = 5.0;                  % Cyclist speed [m/s] (18 km/h)
     p.V_CAR = 12.5;                     % Car speed [m/s] (45 km/h)
-    p.X_CAR_SAME_DIR = 0.0;             % Lateral position of Lane 1 (same direction) [m]
-    p.X_CAR_OPPOSITE = 5.0;             % Lateral position of Lane 2 (oncoming traffic) [m]
+    p.X_CAR_SAME_DIR = 1.0;             % Lane 1 at x = 1 m (left of cyclist)
+    p.X_CAR_OPPOSITE = 5.0;             % Lane 2 at x = 5 m (oncoming)
     p.Z_EXHAUST = 0.5;                  % Tailpipe emission height above ground [m]
     p.TJM = 15000.0;                    % Daily traffic [veh/day]
 
@@ -49,11 +49,11 @@ function p = parameters()
     % --- Cyclist ---
     p.Q_BREATH = 29.1 / 1000 / 60;      % Breathing rate [m^3/s] (29.1 L/min, Zuurbier et al., 2009)
     p.X_CYCLIST_0 = 0.0;                % Starting lateral position [m]
-    p.X_VELO = 1.0;                     % Lateral offset of the cyclist from Lane 1 (+X is East) [m]
+    p.X_VELO = 0.0;                     % Lateral offset of the cyclist from Lane 1 (+X is East) [m]
     p.Z_CYCLIST = 1.5;                  % Cyclist breathing/head height above ground [m]
    
     % --- Person at rest ---
-    p.Q_BREATH_REST = 15 / 1000 / 60;   %Standard breathing rate person at rest (SOURCE ?)
+    p.Q_BREATH_REST = 15 / 1000 / 60;   % Standard breathing rate person at rest (SOURCE ?)
 
 
     % --- Emissions ---
@@ -112,6 +112,16 @@ function p = parameters()
     p.SIGMA_Y0 = 0.4;                   % [m]
     p.SIGMA_Z0 = 0.4;                   % [m]
 
+    % Source: Scire et al. (1984), MESOPUFF II, Table 6 (p. 28). Columns: a_y, b_y, a_z, b_z.
+    p.STAB = 'D';                       % default class neutral
+    p.STAB_CLASSES = 'ABCDEF';
+    p.STAB_COEFFS = [   0.36  0.9 0.00023 2.10;    % A
+                        0.25  0.9 0.058   1.09;    % B
+                        0.19  0.9 0.11    0.91;    % C
+                        0.13  0.9 0.57    0.58;    % D
+                        0.096 0.9 0.85    0.47;    % E
+                        0.063 0.9 0.77    0.42];   % F
+
     % Mixing height for the Swiss Plateau (Payerne).
     % Source: Collaud Coen et al. (2014), ACP. The planetary boundary layer height 
     % ranges from 500-1200 m in winter to 1000-2000 m in summer. A value of 1000 m 
@@ -136,20 +146,21 @@ function p = parameters()
     %       04 = evening (18h, C_background = 24 ug/m3)
     %       05 = morning (7h, C_background = 25 ug/m3)
     %       06 = midday (11h, C_background = 14 ug/m3)
-    %       07 = close pass (X_VELO = 0.5 m)
-    %       08 = far pass (X_VELO = 2.0 m)
+    %       07 = close pass (lateral distance between X_VELO and X_CAR_SAME_DIR : 0.5 m)
+    %       08 = far pass (lateral distance between X_VELO and X_CAR_SAME_DIR : 2.0 m)
     %       09 = artery, 4 lanes (2 same direction, 2 oncoming)
 
    
     p.scenarios = {
-        struct('name', 'standard',    'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_VELO', 1.0);
-        struct('name', 'strong_wind', 'WIND_X', 2.5,  'WIND_Y', -6.0,  'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_VELO', 1.0);
-        struct('name', 'weak_wind',   'WIND_X', 0.5,  'WIND_Y', -1.2,  'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_VELO', 1.0);
-        struct('name', 'diesel_mix',  'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 80, 'F_NO2', 0.245, 'C_BACKGROUND', 20, 'X_VELO', 1.0);
-        struct('name', 'evening',     'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 24, 'X_VELO', 1.0);
-        struct('name', 'morning',     'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 25, 'X_VELO', 1.0);
-        struct('name', 'midday',      'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 14, 'X_VELO', 1.0);
-        struct('name', 'close_pass',  'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_VELO', 0.5);
-        struct('name', 'far_pass',    'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_VELO', 2.0);
-        struct('name', 'artery_4_lanes', 'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_VELO', 0.0, 'TJM', 35000, 'LANES_X', [-1 -3.5 -6 -8.5], 'LANES_DIR', [1 1 -1 -1]);        };
+        struct('name', 'standard',    'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20);
+        struct('name', 'strong_wind', 'WIND_X', 2.5,  'WIND_Y', -6.0,  'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'STAB', 'B');
+        struct('name', 'weak_wind',   'WIND_X', 0.5,  'WIND_Y', -1.2,  'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'STAB', 'E');
+        struct('name', 'diesel_mix',  'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 80, 'F_NO2', 0.245, 'C_BACKGROUND', 20);
+        struct('name', 'evening',     'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 24);
+        struct('name', 'morning',     'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 25);
+        struct('name', 'midday',      'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 14);
+        struct('name', 'close_pass',  'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_CAR_SAME_DIR', 0.5, 'X_CAR_OPPOSITE', 4.5);
+        struct('name', 'far_pass',    'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'X_CAR_SAME_DIR', 2.0, 'X_CAR_OPPOSITE', 6.0);
+        struct('name', 'artery_4_lanes', 'WIND_X', 1.27, 'WIND_Y', -3.08, 'E_NOX', 60, 'F_NO2', 0.043, 'C_BACKGROUND', 20, 'TJM', 35000, 'LANES_X', [1, 3.5, 6, 8.5], 'LANES_DIR', [1, 1, -1, -1]);
+    };
 end

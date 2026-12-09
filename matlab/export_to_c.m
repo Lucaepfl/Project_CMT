@@ -56,23 +56,31 @@ function export_to_c()
         'HALF_WINDOW'
         'SIGMA_Y0'
         'SIGMA_Z0'
+        'STAB'
         'HM'
         '% --- Environment ---'
         'C_BACKGROUND'
     };
 
-    % --- 1. params.h ---
+    % --- 1. params.h (common header) ---
     fid = fopen(fullfile(data_dir, 'params.h'), 'w');
     if fid == -1, error('Unable to open params.h for writing.'); end
     fprintf(fid, '#ifndef PARAMS_H\n#define PARAMS_H\n\n');
     fprintf(fid, 'extern const double PI;\n');
+    fprintf(fid, 'extern const int SCENARIO_ID;\n\n');   % declare SCENARIO_ID
+
     for i = 1:numel(names)
         if names{i}(1) == '%'
             fprintf(fid, '\n// %s\n', strtrim(names{i}(2:end)));
         else
-            fprintf(fid, 'extern const double %s;\n', names{i});
+            if strcmp(names{i}, 'STAB')
+                fprintf(fid, 'extern const int %s;\n', names{i});  
+            else
+                fprintf(fid, 'extern const double %s;\n', names{i});
+            end
         end
     end
+
     fprintf(fid, '\n// --- Lanes ---\n');
     fprintf(fid, 'extern const int N_LANES;\n');
     fprintf(fid, 'extern const double LANES_X[];\n');
@@ -108,6 +116,7 @@ function export_to_c()
         fprintf(fid, '#include "params.h"\n\n');
         fprintf(fid, '// Scenario %02d: %s\n\n', id, sc.name);
         fprintf(fid, 'const double PI = 3.14159265358979323846;\n');
+        fprintf(fid, 'const int SCENARIO_ID = %d;\n', id);   % define SCENARIO_ID here
 
         for i = 1:numel(names)
             if names{i}(1) == '%'
@@ -116,7 +125,17 @@ function export_to_c()
                 if ~isfield(q, names{i})
                     error('Parameter %s is missing in parameters.m', names{i});
                 end
-                fprintf(fid, 'const double %s = %.10g;\n', names{i}, q.(names{i}));
+                val = q.(names{i});
+                if ischar(val)
+                    % Stability class: convert 'D' to index 4
+                    idx = find(q.STAB_CLASSES == val, 1);
+                    if isempty(idx)
+                        error('Unknown stability class: %s', val);
+                    end
+                    fprintf(fid, 'const int %s = %d;   // %s\n', names{i}, idx, val);
+                else
+                    fprintf(fid, 'const double %s = %.10g;\n', names{i}, val);
+                end
             end
         end
 

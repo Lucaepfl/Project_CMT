@@ -2,6 +2,7 @@
 #define PARAMS_H
 
 extern const double PI;
+extern const int SCENARIO_ID;
 
 // --- General ---
 extern const double SIMULATION_DURATION;
@@ -41,6 +42,7 @@ extern const double AGE_MAX;
 extern const double HALF_WINDOW;
 extern const double SIGMA_Y0;
 extern const double SIGMA_Z0;
+extern const int STAB;
 extern const double HM;
 
 // --- Environment ---

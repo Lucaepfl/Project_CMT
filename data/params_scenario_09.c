@@ -3,6 +3,7 @@
 // Scenario 09: artery_4_lanes
 
 const double PI = 3.14159265358979323846;
+const int SCENARIO_ID = 9;
 
 // --- General ---
 const double SIMULATION_DURATION = 3600;
