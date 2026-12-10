@@ -6,8 +6,8 @@ function M_inh = calculate_dose(time, concentration, Q)
     %
     % Inputs:
     %   time            : Time vector [s]
-    %   concentration   : Concentration vector [ug/m3]
-    %   Q               : Breathing flow rate [m3/s]
+    %   concentration   : Concentration vector [ug/m^3]
+    %   Q               : Breathing flow rate [m^3/s]
     %
     % Output:
     %   M_inh           : Inhaled mass [ug]
