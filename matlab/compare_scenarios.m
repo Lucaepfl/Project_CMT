@@ -1,86 +1,124 @@
 
 clear; clc; close all;
+
 %% 1. Importing files
 
-% Results folder
+% Define the Results folder relative to this script
 folder = fullfile(fileparts(mfilename('fullpath')), 'Results');
 
 % Import scenario information
 info_file = fullfile(folder, 'scenario_info.csv');
+
+if ~isfile(info_file)
+    error('scenario_info.csv was not found.');
+end
+
 scenario_info = readtable(info_file);
 
-% Import simulation files
+% Find simulation files only (scenario_00.csv, scenario_01.csv, ...)
 files = dir(fullfile(folder, 'scenario_*.csv'));
 
+% Exclude files that do not follow the exact naming convention
+valid_files = ~cellfun('isempty', ...
+    regexp({files.name}, '^scenario_\d+\.csv$', 'once'));
+
+files = files(valid_files);
+
+% Check that at least one simulation exists
 n_scenarios = length(files);
 
 if n_scenarios == 0
-    error('No scenario CSV files were found.');
-end
-n_scenarios = length(files);
-
-if n_scenarios == 0
-    error('No CSV files were found in the “results” folder.');
+    error('No valid scenario files were found.');
 end
 
+% Sort scenarios numerically
+scenario_numbers = zeros(n_scenarios, 1);
+
+for i = 1:n_scenarios
+    tokens = regexp(files(i).name, ...
+        '^scenario_(\d+)\.csv$', 'tokens');
+
+    scenario_numbers(i) = str2double(tokens{1}{1});
+end
+
+[~, order] = sort(scenario_numbers);
+files = files(order);
+
+disp('Scenarios detected:');
+disp({files.name}');
 %% 2. Physiological parameters
 
-Q_cyclist = 29.1 / 1000 / 60;  % m^3/s
-Q_rest = 15 / 1000 / 60;       % m^3/s
+% Load model parameters (to make the rest more readable)
+run(fullfile(fileparts(mfilename('fullpath')), 'parameters.m'));
+
+% Ventilation rates [m^3/s]
+Q_cyclist = p.Q_BREATH;
+Q_rest = p.Q_BREATH_REST;
 
 %% 3. Initializing the results
 
+% Scenario identification
 scenario_names = strings(n_scenarios, 1);
 
+% Inhaled doses [ug]
 M_total_cyclist = zeros(n_scenarios, 1);
 M_traffic_cyclist = zeros(n_scenarios, 1);
+
 M_total_rest = zeros(n_scenarios, 1);
 M_traffic_rest = zeros(n_scenarios, 1);
 
 %% 4. Analysis of each scenario
 
-required_columns = {'time_s', 'C_background', 'C_traffic', 'C_total'};
+% Expected columns in the simulation CSV files
+required_columns = {'time_s', 'C_background', ...
+                    'C_traffic', 'C_total'};
 
 for i = 1:n_scenarios
 
+    % Import scenario data
     filename = fullfile(folder, files(i).name);
+    data = readtable(filename);
 
-    opts = detectImportOptions(filename);
-
-    % Try to better manage CSV files exported from Excel
-    opts = detectImportOptions(filename);
-
-    % ...
-    disp(opts.VariableNames)  % verify the names really detected
-    % ...
-
-    data = readtable(filename, opts);
-
-    if ~all(ismember(required_columns, data.Properties.VariableNames))
-        error('Colonnes manquantes dans %s', files(i).name);
+    % Check that all required columns are present
+    if ~all(ismember(required_columns, ...
+            data.Properties.VariableNames))
+        error('Missing columns in %s.', files(i).name);
     end
 
+    % Extract simulation data
     time = data.time_s;
     C_traffic = data.C_traffic;
     C_total = data.C_total;
 
-    % Type-safes the values in case the import still produced some text
-    if iscell(time), time = str2double(string(time)); end
-    if iscell(C_traffic), C_traffic = str2double(string(C_traffic)); end
-    if iscell(C_total), C_total = str2double(string(C_total)); end
+    % Check data consistency
+    if any(~isfinite(time)) || ...
+       any(~isfinite(C_traffic)) || ...
+       any(~isfinite(C_total))
+        error('Invalid numerical values in %s.', files(i).name);
+    end
 
-    time = double(time);
-    C_traffic = double(C_traffic);
-    C_total = double(C_total);
+    if any(diff(time) <= 0)
+        error('Time must be strictly increasing in %s.', ...
+            files(i).name);
+    end
 
-    M_total_cyclist(i) = calculate_dose(time, C_total, Q_cyclist);
-    M_traffic_cyclist(i) = calculate_dose(time, C_traffic, Q_cyclist);
-    M_total_rest(i) = calculate_dose(time, C_total, Q_rest);
-    M_traffic_rest(i) = calculate_dose(time, C_traffic, Q_rest);
+    % Calculate inhaled doses [ug]
+    M_total_cyclist(i) = ...
+        calculate_dose(time, C_total, Q_cyclist);
 
+    M_traffic_cyclist(i) = ...
+        calculate_dose(time, C_traffic, Q_cyclist);
+
+    M_total_rest(i) = ...
+        calculate_dose(time, C_total, Q_rest);
+
+    M_traffic_rest(i) = ...
+        calculate_dose(time, C_traffic, Q_rest);
+
+    % Store scenario name
     scenario_names(i) = erase(files(i).name, '.csv');
-end
 
+end
 %% 5. Computation of the complementary indicators
 
 % Contribution of traffic to the total dose
@@ -90,9 +128,6 @@ R_traffic_cyclist = ...
 R_traffic_rest = ...
     100 * M_traffic_rest ./ M_total_rest;
 
-% Ratio of additional doses
-R_cyclist_rest = ...
-    M_traffic_cyclist ./ M_traffic_rest;
 
 %% 6. Creating the comparaison table
 
