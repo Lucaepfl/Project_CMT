@@ -45,9 +45,6 @@ end
 
 p = parameters();
 
-Q_cyclist = p.Q_BREATH;
-Q_rest = p.Q_BREATH_REST;
-
 scenarios = p.scenarios;
 
 if n_scenarios ~= numel(scenarios)
@@ -122,16 +119,16 @@ for i = 1:n_scenarios
 
     % Calculate inhaled doses [ug]
     M_total_cyclist(i) = ...
-        calculate_dose(time, C_total, Q_cyclist);
+        calculate_dose(time, C_total,p.Q_BREATH);
 
     M_traffic_cyclist(i) = ...
-        calculate_dose(time, C_traffic, Q_cyclist);
+        calculate_dose(time, C_traffic, p.Q_BREATH);
 
     M_total_rest(i) = ...
-        calculate_dose(time, C_total, Q_rest);
+        calculate_dose(time, C_total, p.Q_BREATH_REST);
 
     M_traffic_rest(i) = ...
-        calculate_dose(time, C_traffic, Q_rest);
+        calculate_dose(time, C_traffic, p.Q_BREATH_REST);
 
     % Store scenario name
     scenario_names(i) = erase(files(i).name, '.csv');
@@ -284,20 +281,47 @@ distance_results = table( ...
 disp(distance_results);
 
 
-%% 9. Sensitivity analysis: lateral distance
+%% 9. Sensitivity analysis: lateral traffic configuration
 
+% Define the order of the three configurations
+plot_scenarios = ["scenario_07"; "scenario_00"; "scenario_08"];
+
+plot_labels = ["Close pass"; "Standard"; "Far pass"];
+
+% Find the corresponding dose values
+[found, plot_indices] = ismember(plot_scenarios, ...
+                                distance_scenario_names);
+
+if ~all(found)
+    error('One or more scenarios are missing from the distance analysis.');
+end
+
+dose_plot = dose_distance(plot_indices);
+
+% Create bar chart
 figure;
 
-plot(distance_same_dir, dose_distance, ...
-    '-o', 'LineWidth', 1.5, 'MarkerSize', 7);
+bar(dose_plot);
 
-xlabel('Same-direction lane distance (m)');
+% Configure x-axis
+xticks(1:3);
+xticklabels(plot_labels);
+
+% Labels and title
+xlabel('Lateral traffic configuration');
 ylabel('Traffic-attributable inhaled dose (\mu g)');
 
 title('Influence of lateral traffic configuration on NO_2 dose');
 
-grid on;
+% Display numerical values above bars
+for i = 1:3
+    text(i, dose_plot(i), sprintf('%.2e', dose_plot(i)), ...
+        'HorizontalAlignment', 'center', ...
+        'VerticalAlignment', 'bottom', ...
+        'FontSize', 10);
+end
 
+grid on;
 
 %% 10. Relative variation between close and far configurations
 
