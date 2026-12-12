@@ -6,15 +6,6 @@ clear; clc; close all;
 % Define the Results folder relative to this script
 folder = fullfile(fileparts(mfilename('fullpath')), 'Results');
 
-% Import scenario information
-info_file = fullfile(folder, 'scenario_info.csv');
-
-if ~isfile(info_file)
-    error('scenario_info.csv was not found.');
-end
-
-scenario_info = readtable(info_file);
-
 % Find simulation files only (scenario_00.csv, scenario_01.csv, ...)
 files = dir(fullfile(folder, 'scenario_*.csv'));
 
@@ -46,14 +37,22 @@ files = files(order);
 
 disp('Scenarios detected:');
 disp({files.name}');
-%% 2. Physiological parameters
 
-% Load model parameters (to make the rest more readable)
-run(fullfile(fileparts(mfilename('fullpath')), 'parameters.m'));
+if ~isequal(scenario_numbers, (0:n_scenarios-1)')
+    error('Scenario numbering must be consecutive, starting at 00.');
+end
+%% 2. Loading parameters and scenarios
 
-% Ventilation rates [m^3/s]
+p = parameters();
+
 Q_cyclist = p.Q_BREATH;
 Q_rest = p.Q_BREATH_REST;
+
+scenarios = p.scenarios;
+
+if n_scenarios ~= numel(scenarios)
+    error('The number of CSV files does not match the number of defined scenarios.');
+end
 
 %% 3. Initializing the results
 
@@ -72,8 +71,27 @@ M_traffic_rest = zeros(n_scenarios, 1);
 % Expected columns in the simulation CSV files
 required_columns = {'time_s', 'C_background', ...
                     'C_traffic', 'C_total'};
-
+scenario_descriptions = strings(n_scenarios, 1);
 for i = 1:n_scenarios
+    % Extract scenario number from filename
+    tokens = regexp(files(i).name, '^scenario_(\d+)\.csv$', ...
+                    'tokens', 'once');
+
+    if isempty(tokens)
+        error('Unexpected filename: %s', files(i).name);
+    end
+
+    scenario_id = str2double(tokens{1});
+
+    % Match scenario_00 to p.scenarios{1}, scenario_01 to p.scenarios{2}, etc.
+    if scenario_id + 1 > numel(scenarios)
+        error('No definition found for %s', files(i).name);
+    end
+
+    scenario = scenarios{scenario_id + 1};
+
+    
+    scenario_descriptions(i) = string(scenario.name);
 
     % Import scenario data
     filename = fullfile(folder, files(i).name);
@@ -119,7 +137,7 @@ for i = 1:n_scenarios
     scenario_names(i) = erase(files(i).name, '.csv');
 
 end
-%% 5. Computation of the complementary indicators
+%% 5. Computation of complementary indicators
 
 % Contribution of traffic to the total dose
 R_traffic_cyclist = ...
@@ -128,35 +146,51 @@ R_traffic_cyclist = ...
 R_traffic_rest = ...
     100 * M_traffic_rest ./ M_total_rest;
 
+% Identify the reference scenario
+idx_reference = find(scenario_names == "scenario_00", 1);
 
-%% 6. Creating the comparaison table
+if isempty(idx_reference)
+    error('Reference scenario scenario_00 was not found.');
+end
+
+% Relative variations compared to the standard scenario
+Delta_traffic_cyclist = ...
+    100 * (M_traffic_cyclist - M_traffic_cyclist(idx_reference)) ...
+    / M_traffic_cyclist(idx_reference);
+
+Delta_total_cyclist = ...
+    100 * (M_total_cyclist - M_total_cyclist(idx_reference)) ...
+    / M_total_cyclist(idx_reference);
+%% 6. Creating the comparison table
 
 results = table( ...
     scenario_names, ...
+    scenario_descriptions, ...
     M_total_cyclist, ...
     M_traffic_cyclist, ...
     R_traffic_cyclist, ...
+    Delta_total_cyclist, ...
+    Delta_traffic_cyclist, ...
     M_total_rest, ...
     M_traffic_rest, ...
     R_traffic_rest, ...
-    R_cyclist_rest, ...
     'VariableNames', { ...
     'Scenario', ...
+    'Description', ...
     'Total_Cyclist_ug', ...
     'Traffic_Cyclist_ug', ...
     'Traffic_Cyclist_percent', ...
+    'Delta_Total_Cyclist_percent', ...
+    'Delta_Traffic_Cyclist_percent', ...
     'Total_Rest_ug', ...
     'Traffic_Rest_ug', ...
-    'Traffic_Rest_percent', ...
-    'Cyclist_Rest_Ratio'});
+    'Traffic_Rest_percent'});
 
 disp(results);
 
-%% 7. Exporting the results
+%% 7. Exporting the results and Figures
 
-writetable(results, 'comparison_results.csv');
-
-%% 7'. Figures
+writetable(results, fullfile(folder, 'comparison_results.csv'));
 
 % Additional dose due to traffic
 figure;
@@ -192,48 +226,89 @@ legend('Cyclist', 'At rest', 'Location', 'best');
 title('Relative contribution of traffic to total inhaled dose');
 grid on;
 
-%% 8. Importing the scenarios' parameters
+%% 8. Extracting lateral distances from scenario definitions
 
-scenario_info = readtable('C:\Users\timo\OneDrive\Documents\EPFL\Semestre 3\Computational methods and tools\Project\MATLAB\results\scenario_info.csv.csv')
+% Select the three scenarios related to lateral distance
+distance_scenario_names = ["scenario_00"; "scenario_07"; "scenario_08"];
 
-% Associating the parameters to the results
-[found, indices] = ismember( ...
-    results.Scenario, string(scenario_info.Scenario));
+% Find their positions in the results table
+[found, indices] = ismember(distance_scenario_names, results.Scenario);
 
 if ~all(found)
-    error('Certains scénarios ne sont pas présents dans scenario_info.csv.');
+    error('One or more lateral-distance scenarios are missing.');
 end
 
-% Add the distance to the results table
-results.Distance_m = scenario_info.Distance_laterale_m(indices);
+% Initialize distance vectors
+distance_same_dir = zeros(3,1);
+distance_opposite = zeros(3,1);
 
-% Dsiplay of the complete table
-disp(results);
+% Extract the distances from p.scenarios
+for i = 1:3
+
+    scenario_id = str2double( ...
+        extractAfter(distance_scenario_names(i), "scenario_"));
+
+    scenario = scenarios{scenario_id + 1};
+
+    % Same-direction lane
+    if isfield(scenario, 'X_CAR_SAME_DIR')
+        distance_same_dir(i) = scenario.X_CAR_SAME_DIR;
+    else
+        distance_same_dir(i) = p.X_CAR_SAME_DIR;
+    end
+
+    % Opposite-direction lane
+    if isfield(scenario, 'X_CAR_OPPOSITE')
+        distance_opposite(i) = scenario.X_CAR_OPPOSITE;
+    else
+        distance_opposite(i) = p.X_CAR_OPPOSITE;
+    end
+
+end
+
+% Extract corresponding inhaled doses
+dose_distance = results.Traffic_Cyclist_ug(indices);
+
+% Display distance comparison
+distance_results = table( ...
+    distance_scenario_names, ...
+    distance_same_dir, ...
+    distance_opposite, ...
+    dose_distance, ...
+    'VariableNames', { ...
+    'Scenario', ...
+    'Same_Direction_Distance_m', ...
+    'Opposite_Direction_Distance_m', ...
+    'Traffic_Dose_Cyclist_ug'});
+
+disp(distance_results);
+
 
 %% 9. Sensitivity analysis: lateral distance
 
 figure;
 
-plot(results.Distance_m, ...
-    results.Traffic_Cyclist_ug, ...
+plot(distance_same_dir, dose_distance, ...
     '-o', 'LineWidth', 1.5, 'MarkerSize', 7);
 
-xlabel('Lateral distance (m)');
+xlabel('Same-direction lane distance (m)');
 ylabel('Traffic-attributable inhaled dose (\mu g)');
 
-title('Influence of lateral distance on NO_2 inhaled dose');
+title('Influence of lateral traffic configuration on NO_2 dose');
 
 grid on;
 
-%% 10. Relative variation of the dose
 
-[~, idx_min] = min(results.Distance_m);
-[~, idx_max] = max(results.Distance_m);
+%% 10. Relative variation between close and far configurations
 
-M_min = results.Traffic_Cyclist_ug(idx_min);
-M_max = results.Traffic_Cyclist_ug(idx_max);
+idx_close = find(distance_scenario_names == "scenario_07");
+idx_far = find(distance_scenario_names == "scenario_08");
 
-variation = (M_max - M_min) / M_min * 100;
+M_close = dose_distance(idx_close);
+M_far = dose_distance(idx_far);
 
-fprintf('Variation de la dose entre les distances extrêmes : %.2f %%\n', ...
-    variation);
+variation = (M_far - M_close) / M_close * 100;
+
+fprintf(['Variation in cyclist traffic-attributable dose ' ...
+         'between close and far configurations: %.2f %%\n'], ...
+         variation);
