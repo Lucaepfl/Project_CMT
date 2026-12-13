@@ -3,6 +3,8 @@
 \title{Cycling in a polluted city}
 \author{IZZO Luca, NIGGLI Timo}
 \date{}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
 \begin{document}
 \maketitle
 
@@ -64,6 +66,17 @@ different).
 Describe the results. Give your assessment of whether they are
 reasonable - and how do you determine this?
 
+Exemple insertion de figure :
+
+La Figure~\ref{fig:mean_traffic_concentration} compare la dose inhalée pour les scénarios 00 à 09.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig_01_mean_traffic_concentration}
+  \caption{Légende : ce que montre la figure, avec les unités et les scénarios comparés.}
+  \label{fig:mean_traffic_concentration}
+\end{figure}
+
 \section{Conclusion and outlook}\label{conclusion-and-outlook}
 
 Summarize the approach taken and the answer to the question set out in
@@ -74,7 +87,8 @@ how it could be improved.
 
 Describe contributions of each student on the team to the project in
 terms of writing of code and report, or project management.
-
+\appendix
+\section{Additional Figures from appendix}
 \section{References}\label{references}
 
 \bibliographystyle{plain}
@@ -84,5 +98,6 @@ terms of writing of code and report, or project management.
 List all references cited in the report in a consistent format. Every
 reference should have a citation in the text, and every citation in the
 text should have a corresponding reference.
+
 
 \end{document}
