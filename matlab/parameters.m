@@ -168,4 +168,15 @@ function p = parameters()
         struct('name', 'far_pass',    'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 20, 'X_CAR_SAME_DIR', 2.0, 'X_CAR_OPPOSITE', 6.0);
         struct('name', 'artery_4_lanes', 'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 20, 'TJM', 35000, 'LANES_X', [1, 3.5, 6, 8.5], 'LANES_DIR', [1, 1, -1, -1]);
     };
+% --- Convergence scenarios (IDs 10-14): same as 'standard', refined steps ---
+% DT_EMISSION must stay an integer multiple of TIME_STEP.
+% Duration reduced to 600 s to keep run times reasonable.
+conv_steps = [0.4 0.8; 0.2 0.4; 0.1 0.2; 0.05 0.1; 0.025 0.05];  % [TIME_STEP, DT_EMISSION]
+for i = 1:size(conv_steps, 1)
+    p.scenarios{end+1, 1} = struct( ...
+        'name', sprintf('conv_%d', i), ...
+        'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 20, ...
+        'SIMULATION_DURATION', 600, ...
+        'TIME_STEP', conv_steps(i,1), 'DT_EMISSION', conv_steps(i,2));
+end
 end
