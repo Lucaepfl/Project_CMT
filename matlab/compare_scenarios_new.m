@@ -1,32 +1,26 @@
 %% ============================================================
-%  COMPARISON OF ALL SCENARIOS
-%  CMT PROJECT - NO2 exposure of a cyclist
+%  compare_scenarios.m
+%  CMT project - MATLAB post-processing: comparison of all scenarios
 %
-%  What this script does
-%  ---------------------
-%   1. Detects Results/scenario_XX.csv and matches each file with its
-%      definition in parameters.m.
-%   2. Detects automatically WHICH parameters each scenario changes with
-%      respect to the defaults, and assigns it to a family (wind, fleet,
-%      lateral distance, ...). No hard-coded scenario numbers.
-%   3. Computes, for every scenario: concentration statistics (mean,
-%      median, P95, max, max of the 1-min moving mean), inhaled doses
-%      (cyclist and person at rest, total / traffic / background, per hour
-%      and per km), traffic share and variations w.r.t. the reference.
-%   4. Writes Results/comparison_results.csv and displays a compact table.
-%   5. Produces figures (saved in docs/figures/):
-%        fig_01  mean traffic concentration per scenario (coloured by family)
-%        fig_02  tornado: change w.r.t. reference, one scenario at a time
-%        fig_03  time series (1-min moving mean) of selected scenarios
-%        fig_04  distribution (CDF) of the 1-min moving means
-%        fig_05  cumulative traffic dose over time
-%        fig_06  traffic concentration vs lateral distance (if >= 3 points)
-%        fig_07  traffic concentration vs wind direction (if >= 4 points)
-%        fig_08  total dose per km: background vs traffic
-%
-%  Requires: parameters.m, calculate_dose.m (same folder), MATLAB R2017b+
-%            (exportgraphics is used if available, R2020a+, print otherwise).
-%  Units: concentrations [ug/m^3], doses [ug], times [s].
+%  Purpose : compare the NO2 exposure of a cyclist (traffic contribution
+%            and inhaled dose) across all simulated scenarios, and show
+%            which parameters matter most.
+%  Usage   : run the C simulations first (see README), then run this
+%            script. Any working directory works (paths are relative to
+%            this file).
+%  Input   : Results/scenario_XX.csv (time_s, C_background, C_traffic,
+%            C_total), parameters.m, calculate_dose.m
+%  Output  : Results/comparison_results.csv, figures in docs/figures/
+%  Requires: MATLAB R2017b+ (exportgraphics used if R2020a+, else print)
+%  Units   : concentrations [ug/m^3], doses [ug], times [s]
+%  Naming  : C = concentration, M = inhaled mass (dose), tr = traffic,
+%            bg = background, tot = total, cyc = cyclist, rest = at rest
+
+%  AI use  : rewritten with Claude (Anthropic) from the team's first
+%            version; reviewed and corrected by the team. What the AI was used for:
+%             i) code readability and structure
+%             ii) more automated when added new scenarios (no need to edit the script)
+%             iii) design of the figures (which ones, what to show, how to label them)
 % ============================================================
 clear; clc; close all;
 
@@ -39,6 +33,7 @@ ref_level_ug = 25;              % reference level for the exceedance time [ug/m^
                                 %  24-h value, used here only as an indicative level)
 ref_floor    = 1e-3;            % if the reference traffic concentration is below this
                                 % value [ug/m^3], relative variations are not shown
+                                %it avoids meaningless percentages when the reference is very low.
 ts_scenarios = strings(0,1);    % scenarios for the time-series figures, e.g.
                                 % ["scenario_00"; "scenario_01"]. Empty = automatic
                                 % (reference + strongest + weakest traffic scenario).
