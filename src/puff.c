@@ -15,8 +15,10 @@ double calc_puff_concentration(Puff p, double t_now, double x_recept, double y_r
     // The puff is carried by the wind only (WIND_X, WIND_Y). Once emitted, it is part of the air mass:
     // the vehicle drives away from it, it does not carry it. The motion of the vehicle (position and
     // direction) is taken into account at emission time (see traffic.c).
-    // Sources: Jia et al. (2025), Scientific Reports 15:18710, Methods, step 2a (p. 8);
-    //          Ward et al. (2026), R package 'puff' v0.1.1, manual, simulate_sensor_mode (p. 16);
+    // Sources: Jia et al. (2025), Scientific Reports 15:18710, Methods, step 2a (p. 8): the wind at
+    //          the time of puuf creation determines its movement and is constant during its lifetime;
+    //          Ward et al. (2026), R package 'puff' v0.1.1, manual, simulate_sensor_mode (p. 16): 
+    //          poition computed analytically at each time step;
     //          Zannetti (1990), Chap. 7, Sec. 7.8 (p. 166): the center of a puff is advected by the
     //          local wind vector.
     double x_puff = p.x + WIND_X * age;

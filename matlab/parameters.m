@@ -126,7 +126,8 @@ function p = parameters()
                         0.19  0.9 0.11    0.91;    % C
                         0.13  0.9 0.57    0.58;    % D
                         0.096 0.9 0.85    0.47;    % E
-                        0.063 0.9 0.77    0.42];   % F
+                        0.063 0.9 0.77    0.42     % F
+                    ];   
 
     % Mixing height for the Swiss Plateau (Payerne).
     % Source: Collaud Coen et al. (2014), ACP. The planetary boundary layer height 

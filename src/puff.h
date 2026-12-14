@@ -49,4 +49,4 @@ typedef struct {
  */
 double calc_puff_concentration(Puff p, double t_now, double x_recept, double y_recept, double z_recept);
 
-#endif // PUFF_H
+#endif

@@ -48,4 +48,4 @@
 void emit_lane(Puff *puffs, int *num_puffs, double t, double y_cyclist,
                double x_lane, int direction, double spacing, double phase);
 
-#endif // TRAFFIC_H
+#endif 
