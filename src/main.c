@@ -101,7 +101,7 @@ int main() {
 
         // Write results to CSV
         // Standard CSV format for easy loading into MATLAB/Python.        
-        fprintf(f, "%.1f, %.2f, %.12e, %.12e\n", t, C_BACKGROUND, C_traffic_ug, C_total);
+        fprintf(f, "%.4f, %.4f, %.12e, %.12e\n", t, C_BACKGROUND, C_traffic_ug, C_total);
         t += TIME_STEP;
     }
     
