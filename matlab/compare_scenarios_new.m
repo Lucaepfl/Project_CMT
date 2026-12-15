@@ -19,24 +19,25 @@
 %  AI use  : rewritten with Claude (Anthropic) from the team's first
 %            version; reviewed and corrected by the team. What the AI was used for:
 %             i) code readability and structure
-%             ii) more automated when added new scenarios (no need to edit the script)
-%             iii) design of the figures (which ones, what to show, how to label them)
+%             ii) more automated when add new scenarios (no need to edit the script)
+%             iii) design of the figures (in particular : the tornado)
 % ============================================================
 clear; clc; close all;
 
 %% 0. SETTINGS (edit here)
 
 ref_name     = "scenario_00";   % reference scenario
-window_s     = 60;              % moving-average window [s]
+window_s     = 60;              % moving-average window [s] 1 min, same as plot_results.m
 ref_level_ug = 25;              % reference level for the exceedance time [ug/m^3]
-                                % (WHO 2021 24-h guideline value for NO2; it is a
+                                % (WHO 2021, 24-h guideline value for NO2; it is a
                                 %  24-h value, used here only as an indicative level)
-ref_floor    = 1e-3;            % if the reference traffic concentration is below this
-                                % value [ug/m^3], relative variations are not shown
-                                %it avoids meaningless percentages when the reference is very low.
-ts_scenarios = strings(0,1);    % scenarios for the time-series figures, e.g.
-                                % ["scenario_00"; "scenario_01"]. Empty = automatic
-                                % (reference + strongest + weakest traffic scenario).
+ref_floor    = 1e-3;            % [ug/m^3] Relative changes (%) are not computed if the reference
+                                % traffic concentration is below this value (a division by a
+                                % near-zero number gives meaningless percentages). Arbitrary choice.
+ts_scenarios = strings(0,1);    % Select scenarios shown in the time-series figures (Fig 3 to 5).
+                                % Empty = the script chooses: the reference, the scenario
+                                % with the highest and the one with the lowest mean traffic
+                                % concentration (background-only scenarios are ignored).
 export_figs  = true;            % save figures to docs/figures/
 fig_dpi      = 300;
 
@@ -47,6 +48,8 @@ fig_dir      = fullfile(project_root, 'docs', 'figures');
 
 %% 1. FIND THE SIMULATION FILES
 
+% Keep only files named exactly scenario_<number>.csv
+% (the wildcard in dir() would also match e.g. scenario_00_old.csv)
 files = dir(fullfile(results_dir, 'scenario_*.csv'));
 valid = ~cellfun('isempty', regexp({files.name}, '^scenario_\d+\.csv$', 'once'));
 files = files(valid);
@@ -56,6 +59,7 @@ if n == 0
     error('No valid scenario files were found in %s.', results_dir);
 end
 
+% Scenario number of each file, extracted from its name (scenario_07.csv -> 7)
 ids = zeros(n, 1);
 for i = 1:n
     tok = regexp(files(i).name, '^scenario_(\d+)\.csv$', 'tokens', 'once');
@@ -64,9 +68,6 @@ end
 [ids, order] = sort(ids);
 files = files(order);
 
-if ~isequal(ids, (0:n-1)')
-    error('Scenario numbering must be consecutive, starting at 00.');
-end
 fprintf('Scenarios detected: %d\n', n);
 
 %% 2. LOAD PARAMETERS AND CHARACTERISE EACH SCENARIO
@@ -83,9 +84,9 @@ label     = strings(n, 1);   % "00 standard" (for plots)
 family    = strings(n, 1);   % "Wind / stability", ...
 descr     = strings(n, 1);   % "WIND_X=2.5, WIND_Y=-6, STAB=B"
 eff       = cell(n, 1);      % effective parameters of each scenario
-d_same    = nan(n, 1);       % distance cyclist -> nearest same-direction lane [m]
+d_same    = nan(n, 1);       % distance cyclist -> nearest same-direction lane [m] (Used for Fig 6)
 wind_from = nan(n, 1);       % direction the wind blows FROM [deg, clockwise from north]
-only_wind = false(n, 1);     % scenario that changes only WIND_X / WIND_Y
+only_wind = false(n, 1);     % scenario that changes only WIND_X / WIND_Y (Used for Fig 7)
 
 for i = 1:n
     sc = p.scenarios{ids(i) + 1};
@@ -116,8 +117,9 @@ end
 required_columns = {'time_s', 'C_background', 'C_traffic', 'C_total'};
 
 % Concentration statistics [ug/m^3]
+% pct_above_ref : share of time with the TOTAL concentration above ref_level_ug [%]
 C_mean = zeros(n, 1);  C_med = zeros(n, 1);  C_p95 = zeros(n, 1);
-C_max  = zeros(n, 1);  C_max1 = zeros(n, 1); pct_above = zeros(n, 1);
+C_max  = zeros(n, 1);  C_max1 = zeros(n, 1); pct_above_ref = zeros(n, 1);
 
 % Doses [ug] (cyclist and person at rest)
 M_tot_cyc = zeros(n, 1);  M_tr_cyc = zeros(n, 1);  M_bg_cyc = zeros(n, 1);
@@ -146,18 +148,19 @@ for i = 1:n
         error('Time must be strictly increasing in %s.', files(i).name);
     end
 
+    % for the moving average, see section 1 in plot_results.m
     dt       = median(diff(time));
     duration = time(end) - time(1);
-    w        = max(1, round(window_s / dt));
+    w        = max(1, round(window_s / dt)); % window length in samples
     Ct_avg   = movmean(Ct, w);
 
     % Concentration statistics on the traffic contribution
-    C_mean(i) = trapz(time, Ct) / duration;      % time-weighted mean
+    C_mean(i) = trapz(time, Ct) / duration;      % same integration as in calculate_dose.m
     C_med(i)  = percentile(Ct, 50);
     C_p95(i)  = percentile(Ct, 95);
     C_max(i)  = max(Ct);
     C_max1(i) = max(Ct_avg);
-    pct_above(i) = 100 * mean(Ctot > ref_level_ug);
+    pct_above_ref(i) = 100 * mean(Ctot > ref_level_ug);
 
     % Inhaled doses (breathing rates of THIS scenario)
     M_tot_cyc(i)  = calculate_dose(time, Ctot, q.Q_BREATH);
@@ -189,12 +192,12 @@ else
              'relative variations are meaningless and are not computed.'], ...
              C_mean(iref), ref_floor);
 end
-Delta_tot_dose = 100 * (M_tot_cyc - M_tot_cyc(iref)) / M_tot_cyc(iref);
-
+%change in the cyclist's TOTAL dose w.r.t. the reference [%]
+Delta_tot_dose = 100 * (M_tot_cyc - M_tot_cyc(iref)) / M_tot_cyc(iref); 
 %% 5. RESULTS TABLE
 
 results = table(name_id, sc_name, family, descr, ...
-    C_mean, C_med, C_p95, C_max, C_max1, Delta_abs, Delta_rel, pct_above, ...
+    C_mean, C_med, C_p95, C_max, C_max1, Delta_abs, Delta_rel, pct_above_ref, ...
     M_tot_cyc, M_tr_cyc, M_tr_cyc_km, tr_share_cyc, Delta_tot_dose, ...
     M_tot_rest, M_tr_rest, tr_share_rest, ...
     'VariableNames', { ...
@@ -232,6 +235,7 @@ b = bar(1:n, C_mean, 'FaceColor', 'flat');
 b.CData = bar_colors;
 hold on;
 pos = C_mean(C_mean > 0);
+% Log scale if the values span more than 2 orders of magnitude (otherwise the small bars are invisible)
 if ~isempty(pos) && max(pos) / min(pos) > 100
     set(gca, 'YScale', 'log');
 end
@@ -248,9 +252,11 @@ family_legend(fams, cmap);
 style_axes(gca);
 fig_list(end+1, :) = {f1, 'fig_01_mean_traffic_concentration'};
 
-% ---------- Fig 2: tornado ----------
+% ---------- Fig 2: tornado ----------$
+% Background-only scenarios are excluded: they do not change the traffic contribution
 idx = find((1:n)' ~= iref & family ~= "Background");
 if ~isempty(idx)
+    % Relative change if the reference is large enough (ref_floor), absolute otherwise
     if rel_ok
         val = Delta_rel;
         xlab = 'Change in mean traffic concentration vs reference [%]';
@@ -276,6 +282,7 @@ if ~isempty(idx)
 end
 
 % ---------- Selected scenarios for the time-series figures ----------
+% Background-only scenarios are excluded: they do not change the traffic contribution
 if isempty(ts_scenarios)
     cand = find(family ~= "Background");
     [~, imx] = max(C_mean(cand));
@@ -315,6 +322,7 @@ style_axes(gca);
 fig_list(end+1, :) = {f4, 'fig_04_distribution'};
 
 % ---------- Fig 5: cumulative traffic dose ----------
+% Dashed: reference scenario for a person at rest (same concentration, lower breathing rate)
 f5 = figure('Name', 'Cumulative dose', 'Color', 'w');
 hold on;
 for k = sel.'
@@ -333,6 +341,7 @@ style_axes(gca);
 fig_list(end+1, :) = {f5, 'fig_05_cumulative_dose'};
 
 % ---------- Fig 6: concentration vs lateral distance ----------
+% Needs at least 3 points to draw a curve; the console message below gives the overall variation
 m_lat = ((family == "Lateral distance") | ((1:n)' == iref)) & ~isnan(d_same);
 if sum(m_lat) >= 3
     [dsort, o] = sort(d_same(m_lat));
@@ -353,6 +362,9 @@ else
 end
 
 % ---------- Fig 7: concentration vs wind direction ----------
+% Fig 7 needs scenarios that differ from the reference ONLY by the wind direction.
+% The wind speed sweep also changes only WIND_X/WIND_Y (same angle, other speed),
+% so it is excluded by requiring the reference wind speed (1 % tolerance).
 m_wd = only_wind | ((1:n)' == iref);
 if sum(m_wd) >= 4
     [th, o] = sort(wind_from(m_wd));
@@ -370,6 +382,7 @@ else
 end
 
 % ---------- Fig 8: total dose per km, background vs traffic ----------
+% Stacked: background + traffic. The traffic part may be invisible if it is negligible.
 f8 = figure('Name', 'Dose per km', 'Color', 'w');
 bar(1:n, [M_bg_cyc ./ dist_km, M_tr_cyc_km], 'stacked');
 xticks(1:n); xticklabels(label); xtickangle(45);
@@ -394,9 +407,16 @@ end
 % ============================================================
 
 function [q, changed] = apply_scenario(p, sc)
-    % Effective parameters of a scenario = defaults overridden by its fields
-    % (same logic as export_to_c.m). 'changed' lists the fields whose value
-    % really differs from the default.
+    % APPLY_SCENARIO  Effective parameters of one scenario.
+    %   Defaults (p) overridden by the fields of the scenario (sc), with the same
+    %   logic as export_to_c.m so that MATLAB and the C code use the same values.
+    %
+    %   Inputs
+    %     p       : struct of default parameters (output of parameters())
+    %     sc      : scenario struct ('name' + the parameters it replaces) 
+    %   Returns
+    %     q       : struct of effective parameters (V_WIND recomputed)
+    %     changed : cell array of the field names whose value really differs from p
     q = p;
     fields = setdiff(fieldnames(sc), {'name'});
     changed = {};
@@ -407,11 +427,17 @@ function [q, changed] = apply_scenario(p, sc)
         end
         q.(f) = sc.(f);
     end
+    % V_WIND must follow WIND_X / WIND_Y (as in export_to_c.m)
     q.V_WIND = hypot(q.WIND_X, q.WIND_Y);
 end
 
 function [lx, ld] = get_lanes(q)
-    % Lane positions and directions (same logic as export_to_c.m)
+    % GET_LANES  Lane positions and directions of a scenario.
+    %   Uses q.LANES_X / q.LANES_DIR if the scenario defines them, else 2 lanes:
+    %   X_CAR_SAME_DIR (+1) and X_CAR_OPPOSITE (-1). Same logic as export_to_c.m.
+    %   Input  q  : effective parameters (apply_scenario)
+    %   Returns lx : lane positions across the road [m] (row vector)
+    %           ld : directions, +1 same as the cyclist, -1 oncoming (row vector)
     if isfield(q, 'LANES_X')
         lx = q.LANES_X(:).';
         ld = q.LANES_DIR(:).';
@@ -422,7 +448,12 @@ function [lx, ld] = get_lanes(q)
 end
 
 function fam = family_of(changed)
-    % Family of a scenario, deduced from the parameters it changes.
+    % FAMILY_OF  Family of a scenario, deduced from the parameters it changes.
+    %   No change -> "Reference"; one family -> that family; several -> "Combined";
+    %   parameter missing from the table below -> "Other".
+    %   To add a parameter or a family, edit the table only.
+    %   Input  changed : cell array of field names (apply_scenario)
+    %   Return fam     : string
     if isempty(changed)
         fam = "Reference";
         return;
@@ -488,7 +519,10 @@ function s = describe_changes(sc, changed)
 end
 
 function v = percentile(x, pct)
-    % Percentile with linear interpolation (no Statistics Toolbox needed)
+    % PERCENTILE  Percentile with linear interpolation between sorted values.
+    %   Same definition as numpy.percentile (default)
+    %   Inputs  x : data vector;  pct : percentile in [0, 100]
+    %   Return  v : value, in the unit of x
     x = sort(x(:));
     pos = 1 + (numel(x) - 1) * pct / 100;
     lo = floor(pos);
@@ -514,7 +548,9 @@ function style_axes(ax)
 end
 
 function save_figure(fig, base, dpi)
-    % PNG export (exportgraphics if available, print otherwise)
+    % SAVE_FIGURE  Save a figure as PNG.
+    %   Uses exportgraphics (R2020a+); falls back on print for older versions.
+    %   Inputs  fig : figure handle;  base : path without extension;  dpi : resolution
     try
         exportgraphics(fig, [base '.png'], 'Resolution', dpi);
     catch
