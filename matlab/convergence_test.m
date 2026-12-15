@@ -3,7 +3,7 @@ clear; clc; close all;
 p = parameters();
 Q = p.Q_BREATH;
 
-ids = 10:14;                 % coarse -> fine (each step divided by 2)
+ids = 26:30;                 % coarse -> fine (each step divided by 2)
 n = numel(ids);
 dt = zeros(n,1); dt_em = zeros(n,1);
 M_traf = zeros(n,1); M_tot = zeros(n,1); Cmax = zeros(n,1);
