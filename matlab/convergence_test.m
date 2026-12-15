@@ -1,5 +1,33 @@
-%% convergence_test.m : sensitivity of the inhaled dose to the time steps (method detailed in RAMASWAMI, 2005, p.210)
+%% ============================================================
+%  convergence_test.m
+%  CMT project - MATLAB post-processing: time-step convergence
+%
+%  Purpose : sensitivity of the inhaled traffic dose and of the peak
+%            concentration to the time steps (TIME_STEP, DT_EMISSION),
+%            each step being divided by 2 from one scenario to the next
+%            (scenarios 26 to 30). Gives the relative change between
+%            refinements and the observed order of convergence
+%            (method detailed in RAMASWAMI, 2005, p.210).
+%  Usage   : run the C simulations of scenarios 26 to 30 first (see README),
+%            then run this script. Any working directory works (paths are
+%            relative to this file).
+%  Input   : Results/scenario_XX.csv (XX = 26..30), parameters.m,
+%            calculate_dose.m
+%  Output  : Results/convergence_dt.csv, docs/figures/fig_convergence_dt.png
+%  Requires: MATLAB R2017b+, save_figure.m
+%  Units   : concentrations [ug/m^3], doses [ug], times [s]
+%  Naming  : M = inhaled mass (dose), C = concentration,
+%            traf = traffic, tot = total, dt = simulation time step,
+%            dt_em = emission time step, chg = relative change
+%  AI use  : written with Claude (Anthropic) on the basis of RAMASWAMI method; reviewed by the team.
+% ============================================================
 clear; clc; close all;
+
+export_figs = true;             % save figures to docs/figures/
+fig_dpi     = 300;
+script_dir  = fileparts(mfilename('fullpath'));
+fig_dir     = fullfile(fileparts(script_dir), 'docs', 'figures');
+
 p = parameters();
 Q = p.Q_BREATH;
 
@@ -10,7 +38,7 @@ M_traf = zeros(n,1); M_tot = zeros(n,1); Cmax = zeros(n,1);
 
 for i = 1:n
     sc = p.scenarios{ids(i) + 1};
-    T  = readtable(fullfile('Results', sprintf('scenario_%02d.csv', ids(i))));
+    T  = readtable(fullfile(script_dir, 'Results', sprintf('scenario_%02d.csv', ids(i))));
     dt(i)    = sc.TIME_STEP;
     dt_em(i) = sc.DT_EMISSION;
     M_traf(i) = calculate_dose(T.time_s, T.C_traffic, Q);
@@ -28,13 +56,19 @@ order = [NaN; NaN; log2(d(1:end-1) ./ d(2:end))];
 
 R = table(dt, dt_em, M_traf, M_tot, Cmax, chg_M, chg_C, order);
 disp(R);
-writetable(R, fullfile('Results', 'convergence_dt.csv'));
+writetable(R, fullfile(script_dir, 'Results', 'convergence_dt.csv'));
 
-figure;
+f = figure('Name', 'Convergence in time step', 'Color', 'w', ...
+           'Position', [100 100 1000 400]);
 subplot(1,2,1);
 semilogx(dt, M_traf, 'o-'); grid on; set(gca, 'XDir', 'reverse');
 xlabel('\Delta t_{sim} [s]'); ylabel('M_{traffic} [\mug]');
 subplot(1,2,2);
 loglog(dt(2:end), chg_M(2:end), 'o-', dt(2:end), chg_C(2:end), 's-'); grid on;
 xlabel('\Delta t_{sim} [s]'); ylabel('relative change vs previous step');
-legend('M_{traffic}', 'C_{max}');
+legend('M_{traffic}', 'C_{max}', 'Location', 'best');
+
+if export_figs
+    if ~isfolder(fig_dir), mkdir(fig_dir); end
+    save_figure(f, fullfile(fig_dir, 'fig_convergence_dt'), fig_dpi);
+end

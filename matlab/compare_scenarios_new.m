@@ -547,13 +547,3 @@ function style_axes(ax)
     set(ax, 'FontSize', 12, 'TickLabelInterpreter', 'none');
 end
 
-function save_figure(fig, base, dpi)
-    % SAVE_FIGURE  Save a figure as PNG.
-    %   Uses exportgraphics (R2020a+); falls back on print for older versions.
-    %   Inputs  fig : figure handle;  base : path without extension;  dpi : resolution
-    try
-        exportgraphics(fig, [base '.png'], 'Resolution', dpi);
-    catch
-        print(fig, [base '.png'], '-dpng', sprintf('-r%d', dpi));
-    end
-end
