@@ -3,8 +3,10 @@
 
 #include "puff.h"
 
-#define MAX_PUFFS 50000       // Maximum number of puffs alive at the same time 
-
+#define MAX_PUFFS 100000      // Maximum number of puffs alive at the same time
+                              // (50000 is not enough for the wind-along-road scenarios
+                              //  with HALF_WINDOW = 1000 m and AGE_MAX = 480 s)
+                              
 /**
  * ============================================================
  * EMIT PUFFS FOR ONE LANE
