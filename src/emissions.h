@@ -10,11 +10,10 @@
  * of petrol and diesel cars, weighted by DIESEL_SHARE.
  *
  * Method:
- *   1. E_NOX_avg = (1 - DIESEL_SHARE)*E_NOX_PETROL + DIESEL_SHARE*E_NOX_DIESEL
- *   2. F_NO2_avg = (1 - DIESEL_SHARE)*F_NO2_PETROL + DIESEL_SHARE*F_NO2_DIESEL
- *   3. E_NO2_avg = F_NO2_avg * E_NOX_avg
- *   4. Q_rate    = (E_NO2_avg / 1000.0) * V_CAR
- *   5. mass      = Q_rate * dt_emission
+ *  1. E_NO2_petrol = F_NO2_PETROL * E_NOX_PETROL ;  E_NO2_diesel = F_NO2_DIESEL * E_NOX_DIESEL
+ *   2. E_NO2_avg    = (1 - DIESEL_SHARE)*E_NO2_petrol + DIESEL_SHARE*E_NO2_diesel
+ *   3. Q_rate       = (E_NO2_avg / 1000.0) * V_CAR
+ *   4. mass         = Q_rate * dt_emission
  *
  * Sources:
  *   - NAEI (2026), "Primary NO2 Emission Factors for Road Vehicles",

@@ -35,5 +35,5 @@ function M_inh = calculate_dose(time, concentration, Q)
         
         % Calculate inhaled dose using trapezoidal integration
         M_inh = trapz(time, concentration .* Q);
-    
-    end
+ 
+end
