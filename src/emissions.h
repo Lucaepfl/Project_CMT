@@ -10,8 +10,8 @@
  * of petrol and diesel cars, weighted by DIESEL_SHARE.
  *
  * Method:
- *  1. E_NO2_petrol = F_NO2_PETROL * E_NOX_PETROL ;  E_NO2_diesel = F_NO2_DIESEL * E_NOX_DIESEL
- *   2. E_NO2_avg    = (1 - DIESEL_SHARE)*E_NO2_petrol + DIESEL_SHARE*E_NO2_diesel
+ *   1. E_NO2_petrol = F_NO2_PETROL * E_NOX_PETROL ;  E_NO2_diesel = F_NO2_DIESEL * E_NOX_DIESEL
+ *   2. E_NO2_avg    = (1 - DIESEL_SHARE) * E_NO2_petrol + DIESEL_SHARE * E_NO2_diesel
  *   3. Q_rate       = (E_NO2_avg / 1000.0) * V_CAR
  *   4. mass         = Q_rate * dt_emission
  *
@@ -26,7 +26,7 @@
  *   dt_emission : Emission interval [s]
  *
  * Output:
- *   mass_NO2    : NO2 mass contained in one puff [mg]
+ *   mass_NO2    : NO2 mass contained in a single puff [mg]
  * ============================================================
  */
 double emissions(double dt_emission);

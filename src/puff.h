@@ -8,6 +8,7 @@
  * Represents a single Gaussian puff emitted by a vehicle.
  * ============================================================
  */
+
 typedef struct {
     double x;        // Lateral position (across the road) [m]
     double y;        // Longitudinal position (along the road) [m]

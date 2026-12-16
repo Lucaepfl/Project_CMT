@@ -3,7 +3,7 @@
 
 #include "puff.h"
 
-#define MAX_PUFFS 100000      // Max puffs alive; 50k is not enough for wind-along-road
+#define MAX_PUFFS 100000      // Max puffs alive; 50'000 is not enough for wind-along-road
                               // scenarios (HALF_WINDOW = 1000 m, AGE_MAX = 480 s)
 
 /**
