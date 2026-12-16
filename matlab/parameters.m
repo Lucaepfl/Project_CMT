@@ -207,8 +207,8 @@ function p = parameters()
     % SCENARIO DEFINITIONS (for sensitivity analysis)
     % =====================================================================
 
-    % Each scenario overrides the default parameters. Fields not specified
-    % use the default value (defined above).
+    % Each scenario overrides the default parameters. 
+    % Fields not specified use the default value (defined above).
 
     % Naming convention:
     %   00 = standard (22% diesel, wind toward SSE = wind from NNW at 3.33 m/s)
