@@ -3,10 +3,9 @@
 
 #include "puff.h"
 
-#define MAX_PUFFS 100000      // Maximum number of puffs alive at the same time
-                              // (50000 is not enough for the wind-along-road scenarios
-                              //  with HALF_WINDOW = 1000 m and AGE_MAX = 480 s)
-                              
+#define MAX_PUFFS 100000      // Max puffs alive; 50k is not enough for wind-along-road
+                              // scenarios (HALF_WINDOW = 1000 m, AGE_MAX = 480 s)
+
 /**
  * ============================================================
  * EMIT PUFFS FOR ONE LANE
@@ -22,17 +21,17 @@
  *   (see e.g. the COPERT methodology referenced in HBEFA 5.1, p. 11). 
  *
  * Sources:
- *   - HBEFA 5.1 (2025), "Handbook of emission factors for road transport".
- *     Validates the macroscopic traffic flow approach (average speed, fleet composition).
- *     See also COPERT methodology (cited in HBEFA 5.1, p. 11), which uses average 
- *     daily traffic (TJM) to compute emissions.
- *   - Lu & Meng (2013), "Analysis of Traffic Speed-Density Regression Models", 
- *     Proceedings of the EASTS, Vol. 9. Section 2, Eq. 1 (p. 2): 
- *     Fundamental traffic flow equation (Flow = Speed × Density), 
+ *   - HBEFA 5.1 (2025), "Handbook of emission factors for road transport":
+ *     validates the macroscopic traffic flow approach (average speed, fleet composition)
+ *     and references the COPERT methodology (p. 11), which uses average daily traffic
+ *     (TJM) to compute emissions.
+ *   - Lu & Meng (2013), "Analysis of Traffic Speed-Density Regression Models",
+ *     Proceedings of the EASTS, Vol. 9, Section 2, Eq. 1 (p. 2):
+ *     fundamental traffic flow equation (Flow = Speed × Density),
  *     which gives Spacing = Speed / Flow rate.
  *   - Jia et al. (2025), Scientific Reports 15:18710 (puff emission
  *     interval and tracking methods).
- * 
+ *
  * Inputs:
  *   puffs       : Array of Puff structures to fill
  *   num_puffs   : Pointer to the current number of puffs in the array

@@ -2,7 +2,6 @@ function p = parameters()
 
     % =====================================================================
     % Parameters to run our simulation
-    % (Must match params.c values exactly!)
     % =====================================================================
 
     % --- General ---
@@ -35,7 +34,7 @@ function p = parameters()
     % (west, x < 0) and the oncoming lane is further left.
 
     % Lateral position of lane 1 relative to the cyclist axis (x = 0) [m]: distance from the cyclist axis to the side of the
-    % vehicle facing the cyclist. ASSUMPTION (design parameter), varied from 0.5 to 5 m in scenarios 08-13.
+    % vehicle facing the cyclist. Assumption (design parameter), varied from 0.5 to 5 m in scenarios 08-13.
     p.X_CAR_SAME_DIR = -1.0;
     p.X_CAR_OPPOSITE = -5.0;            % Lane 2 (oncoming): 5 m to the left of the cyclist [m] 
     
@@ -47,10 +46,16 @@ function p = parameters()
     %   reference, not a measured pollutant release height.
     p.Z_EXHAUST = 0.3;
 
-    p.TJM = 15000.0;                    % Daily traffic [veh/day]
+    % Daily traffic [veh/day]: model assumption, two-way flow split equally between the two directions.
+    % Source: Ville de Lausanne, Service de la mobilite et de l'amenagement des espaces publics (MAP)
+    %   (2026), Observatoire de la mobilite lausannoise, Indicateurs de suivi de la mobilite 2025,
+    %   11th edition, May 2026, p. 44 (PDF page 46), "Evolution du trafic journalier": average daily
+    %   traffic of all motorised individual transport at count points of the city centre (data:
+    %   SwissTraffic, May 2025). On the main roads of the centre, the map shows 10'000 to 23'000 veh/day.
+    %  15'000 is a mid-range value.
+    p.TJM = 15000.0;                    % [veh/day]
 
     % Time between cars [s] (used in discrete overtaking scenarios)
-        
     p.OVERTAKING_RATE = 5.0;       
     p.N_CARS = floor(p.SIMULATION_DURATION / p.OVERTAKING_RATE); % Number of cars
 
@@ -68,7 +73,7 @@ function p = parameters()
     p.X_CYCLIST_0 = 0.0;                % Starting lateral position [m]
     p.X_VELO = 0.0;                     % Additional lateral offset of the cyclist [m]; the cyclist is at x = X_CYCLIST_0 + X_VELO = 0
 
-    % Cyclist breathing height above ground [m]. ASSUMPTION: head height of an adult on an upright (city) bicycle.
+    % Cyclist breathing height above ground [m]. Assumption: head height of an adult on an upright (city) bicycle.
     % Posture reference: Otte & Facius (2017), https://www.scirp.org/journal/paperinformation?paperid=75090
     % (1565 cyclists photographed in 5 European countries; about half of city-bike riders have a torso angle > 67 deg).
     % The paper gives angles, not heights.
@@ -79,14 +84,14 @@ function p = parameters()
     % Source: US EPA, Exposure Factors Handbook (2011), Chapter 6 "Inhalation Rates",
     %   Table 6-2 (Short-Term Exposure Values), "Sedentary/Passive":
     %   21-31 years: 4.2 L/min, 31-41 years: 4.3 L/min, 41-51 years: 4.8 L/min.
-    % We use 4.3 L/min (31-41 years) as a representative value for the active
-    % adult population (most urban cyclists are 20-40 years old).
+    % We use 4.3 L/min (31-41 years) as a representative value for the active adult population.
     p.Q_BREATH_REST = 4.3 / 1000 / 60;   % [m^3/s] (4.3 L/min)
     
     % --- Emissions ---
     % NOx emission limits of Euro 6 cars: 60 mg/km (petrol), 80 mg/km (diesel).
-    % Source: Regulation (EC) No 715/2007.
-    % TO CHANGE: check the limit values in the text of the regulation.
+    % Source: SwissCarInfo (2026), "Euro Standards: Emission Guide".
+    %   Euro 6d (2021): Diesel NOx = 0.08 g/km = 80 mg/km, Petrol NOx = 0.06 g/km = 60 mg/km.
+    %   https://swisscarinfo.ch/en/euro-standards
     p.E_NOX_PETROL = 60.0;      % [mg/(km*veh)]
     p.E_NOX_DIESEL = 80.0;      % [mg/(km*veh)]
 
@@ -111,9 +116,10 @@ function p = parameters()
     % Source: Carpentieri, Kumar & Robins (2012), Atmospheric Environment 62, 9-25, Sec. 3.2 (p. 13):
     %   recirculation region about 2h long; h = 1.5 m (1:5 model of 300 mm height, p. 11), i.e. about 3 m.
     %   Appendix A (p. 24): L_R = A*W/(1 + B*W/h) gives about 1.9 m for this car (L = 4.3, W = 1.9, h = 1.5 m).
-    % TO CHANGE: single vehicle (2004 Vauxhall Astra Van, simplified model), results are geometry dependent.
+    % Note: single vehicle (2004 Vauxhall Astra Van, simplified model), results are geometry dependent.
     %   The measured near-wake plume is not Gaussian (Sec. 3.3, p. 13): near-vehicle concentrations are uncertain.
-    p.DISTANCE_MIN = 3.0;  
+    %   A sensitivity test is provided in scenario 25 (DISTANCE_MIN = 25 m).
+    p.DISTANCE_MIN = 3.0;
 
     % Interval between two puffs emitted by one vehicle [s].
     % Sources: Jia et al. (2025), Scientific Reports 15:18710, "Investigation of simulation parameters"
@@ -137,6 +143,27 @@ function p = parameters()
     % Vehicles within [y_cyclist - HALF_WINDOW, y_cyclist + HALF_WINDOW]
     % are allowed to emit puffs. Vehicles farther away produce puffs too
     % diluted to contribute significantly.
+    %
+    % Justification: the window is a trade-off between accuracy and cost.
+    %   - A puff emitted by a vehicle at distance D downwind reaches the cyclist
+    %     after a time t ~ D / (V_CAR - V_CYCLIST) (for the same-direction lane).
+    %     At that age, the puff has grown (sigma_y ~ a_y * (V_WIND * t)^b_y).
+    %   - For D = 250 m and V_CAR - V_CYCLIST = 7.5 m/s, t ~ 33 s. At that age,
+    %     the puff is already very diluted (sigma_y ~ 9 m) and its contribution
+    %     is negligible compared to nearby puffs.
+    %   - Vehicles farther than 250 m are therefore not expected to contribute
+    %     significantly to the concentration at the cyclist's position.
+    %   - The window is enlarged to 1000 m for the wind-along-road scenarios
+    %     (IDs 14 and 21) where the plume stays on the road axis.
+    %
+    % Sources:
+    %   - Jia et al. (2025), Scientific Reports 15:18710, "Investigation of simulation
+    %     parameters" (pp. 9-10): the thresholding of puffs with a negligible
+    %     concentration or outside the domain is an optimization to reduce
+    %     computational cost.
+    %   - Ward et al. (2026), R package 'puff' v0.1.1, manual, simulate_sensor_mode
+    %     (p. 15): puff_duration and puff_dt control the lifetime and emission
+    %     interval; puffs with negligible contribution are discarded.
     p.HALF_WINDOW = 250.0;              % [m]
 
     % Initial puff size (effective, not the physical tailpipe diameter) [m].
@@ -200,22 +227,23 @@ function p = parameters()
     %   13 = far pass 5 m (X_CAR_SAME_DIR = -5.0, X_CAR_OPPOSITE = -9.0)
     %   14-23 = wind direction at 3.33 m/s (azimuth toward which the wind blows, clockwise from North;
     %           the direction it comes from is this value + 180):
-    %   14-23 = wind direction at 3.33 m/s (...):
     %           Note: for wind along the road (N or S), HALF_WINDOW = 1000 m and AGE_MAX = 480 s
     %           because the plume stays on the road axis and far-away/old puffs still contribute.
     %           14: toward N (0)       15: toward NNE (22.5)  16: toward NE (45)    17: toward ENE (67.5)
     %           18: toward E (90)      19: toward ESE (112.5) 20: toward SE (135)   21: toward S (180)
     %           22: toward SSW (202.5) 23: toward W (270)
     %   24 = artery, 4 lanes (TJM = 35000)
-    %   25 = DISTANCE_MIN = 25 m (sensitivity test: higher than the default 3 m)    
-    %   26-30 = convergence (same as 00, 600 s), [TIME_STEP / DT_EMISSION]:
-    %           26: 0.4 s / 0.8 s,  27: 0.2 s / 0.4 s,  28: 0.1 s / 0.2 s,
-    %           29: 0.05 s / 0.1 s, 30: 0.025 s / 0.05 s
+    %   25 = DISTANCE_MIN = 1 m (sensitivity test: lower than the default 3 m)
+    %   26 = DISTANCE_MIN = 25 m (sensitivity test: higher than the default 3 m)
+    %   27-31 = convergence (same as 00, 600 s), [TIME_STEP / DT_EMISSION]:
+    %           27: 0.4 s / 0.8 s,  28: 0.2 s / 0.4 s,  29: 0.1 s / 0.2 s,
+    %           30: 0.05 s / 0.1 s, 31: 0.025 s / 0.05 s
 
     p.scenarios = {
         struct('name', 'standard',    'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 20);
         struct('name', 'strong_wind_unstable', 'WIND_X', 2.5,  'WIND_Y', -6.0,  'C_BACKGROUND', 20, 'STAB', 'B');
-        struct('name', 'strong_wind_neutral', 'WIND_X', 2.5, 'WIND_Y', -6.0, 'C_BACKGROUND', 20, 'STAB', 'D');        struct('name', 'weak_wind',   'WIND_X', 0.5,  'WIND_Y', -1.2,  'C_BACKGROUND', 20, 'STAB', 'E');
+        struct('name', 'strong_wind_neutral', 'WIND_X', 2.5, 'WIND_Y', -6.0, 'C_BACKGROUND', 20, 'STAB', 'D');        
+        struct('name', 'weak_wind',   'WIND_X', 0.5,  'WIND_Y', -1.2,  'C_BACKGROUND', 20, 'STAB', 'E');
         struct('name', 'diesel_heavy','WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 20, 'DIESEL_SHARE', 0.30);
         struct('name', 'evening',     'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 24);
         struct('name', 'morning',     'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 25);
@@ -246,13 +274,15 @@ function p = parameters()
         p.scenarios{end+1, 1} = s;
     end
 
-    % --- Artery and DISTANCE_MIN scenarios (IDs 24-25) ---
+    % --- Artery and DISTANCE_MIN scenarios (IDs 24-26) ---
     p.scenarios{end+1, 1} = struct('name', 'artery_4_lanes', 'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 20, ...
                                    'TJM', 35000, 'LANES_X', [-1, -3.5, -6, -8.5], 'LANES_DIR', [1, 1, -1, -1]);
+    p.scenarios{end+1, 1} = struct('name', 'dist_min_1', 'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 20, ...
+                                   'DISTANCE_MIN', 1);
     p.scenarios{end+1, 1} = struct('name', 'dist_min_25', 'WIND_X', 1.27, 'WIND_Y', -3.08, 'C_BACKGROUND', 20, ...
                                    'DISTANCE_MIN', 25);
 
-    % --- Convergence scenarios (IDs 26-30): same as 'standard', refined steps ---
+    % --- Convergence scenarios (IDs 27-31): same as 'standard', refined steps ---
     % DT_EMISSION must stay an integer multiple of TIME_STEP.
     % Duration reduced to 600 s to keep run times reasonable.
     conv_steps = [0.4 0.8; 0.2 0.4; 0.1 0.2; 0.05 0.1; 0.025 0.05];  % [TIME_STEP, DT_EMISSION]

@@ -16,6 +16,8 @@
  *   4. mass         = Q_rate * dt_emission
  *
  * Sources:
+ *   - E_NOX_PETROL / E_NOX_DIESEL: SwissCarInfo (2026), "Euro Standards: Emission Guide"
+ *     (Euro 6d: 60 mg/km petrol, 80 mg/km diesel).
  *   - NAEI (2026), "Primary NO2 Emission Factors for Road Vehicles",
  *     Base 2026 (v1.1, March 2026), UK National Atmospheric Emissions Inventory.
  *     Sheet 'By Euro': Euro 6 petrol F_NO2 = 0.043, Euro 6 diesel F_NO2 = 0.245.

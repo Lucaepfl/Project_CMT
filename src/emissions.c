@@ -7,11 +7,7 @@
 double emissions(double dt_emission) {
 
     // 1. NO2 emission of ONE petrol car and of ONE diesel car [mg/(km*veh)]
-    // E_NOX_*: Euro 6 NOx emission limits (60 mg/km petrol, 80 mg/km diesel).
-    // Source: Regulation (EC) No 715/2007 (TO CHANGE: check the values in the text).
-    // F_NO2_*: fraction of NOx emitted directly as NO2.
-    // Source: NAEI (2026), Primary NO2 Emission Factors for Road Vehicles, Base 2026 (v1.1,
-    //   March 2026), sheet 'By Euro': Euro 6 petrol cars 0.043, Euro 6 diesel cars 0.245.
+    // E_NOX_* and F_NO2_* are defined in parameters.m (with their sources).
     double E_NO2_petrol = F_NO2_PETROL * E_NOX_PETROL;
     double E_NO2_diesel = F_NO2_DIESEL * E_NOX_DIESEL;
 
