@@ -1,14 +1,30 @@
-function plot_results(time, C_background, C_traffic, C_total)
-
+function plot_results(time, C_background, C_traffic, C_total, tag)
     % ============================================================
-    % PLOT CONCENTRATION RESULTS
+    %  plot_results.m
+    %  CMT project - MATLAB post-processing: concentration time series
     %
-    % Inputs:
-    %   time            : Time vector [s]
-    %   C_background    : Background concentration [ug/m3]
-    %   C_traffic       : Traffic contribution [ug/m3]
-    %   C_total         : Total concentration [ug/m3]
+    %  Purpose : plot the total NO2 concentration and the traffic
+    %            contribution seen by the cyclist, with a 1-minute
+    %            moving average.
+    %  Usage   : plot_results(time, C_background, C_traffic, C_total)
+    %            plot_results(time, C_background, C_traffic, C_total, "scenario_03")
+    %            Called by main_analysis.m.
+    %  Input   : time         : time vector [s]
+    %            C_background : background concentration [ug/m^3]
+    %            C_traffic    : traffic contribution [ug/m^3]
+    %            C_total      : total concentration [ug/m^3]
+    %            tag          : (optional) scenario name. If given, the figures
+    %                           are saved and closed; otherwise they stay open.
+    %  Output  : figures; with tag: docs/figures/<tag>_total_no2.png and
+    %            docs/figures/<tag>_traffic_no2.png
+    %  Requires: MATLAB R2017b+ (movmean), save_figure.m
+    %  Units   : concentrations [ug/m^3], times [s] (plotted in min)
+    %  AI use  : export added with Claude (Anthropic); reviewed by the team.
     % ============================================================
+
+    fig_dpi    = 300;
+    script_dir = fileparts(mfilename('fullpath'));
+    fig_dir    = fullfile(fileparts(script_dir), 'docs', 'figures');
 
     %% 1. Calculate moving averages
 
@@ -22,7 +38,9 @@ function plot_results(time, C_background, C_traffic, C_total)
 
     %% GRAPH 1: TOTAL NO2 CONCENTRATION
 
-    figure('Name', 'Total NO2 concentration', ...
+    f1 = figure('Name', 'Total NO2 concentration', ...
+           'Color', 'w');
+    f2 = figure('Name', 'Traffic NO2 contribution', ...
            'Color', 'w');
 
     plot(time/60, C_total, ...
@@ -87,5 +105,11 @@ function plot_results(time, C_background, C_traffic, C_total)
     set(gca, 'FontSize', 12);
 
     hold off;
-
+    %% EXPORT (only if a tag is given)
+    if nargin >= 5 && strlength(string(tag)) > 0
+        if ~isfolder(fig_dir), mkdir(fig_dir); end
+        save_figure(f1, fullfile(fig_dir, sprintf('%s_total_no2',   tag)), fig_dpi);
+        save_figure(f2, fullfile(fig_dir, sprintf('%s_traffic_no2', tag)), fig_dpi);
+        close([f1 f2]);   % avoids piling up 2 figures per scenario
+    end
 end
