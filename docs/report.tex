@@ -57,17 +57,41 @@ We use a \textbf{Gaussian puff model} \cite{jia2025gaussian, scire1984mesopuff}
 to simulate the dispersion of NO$_2$ emitted by road traffic around a cyclist.
 The model is \textbf{mechanistic}: it solves the advection-dispersion equation
 analytically for a series of discrete puffs, each emitted by a vehicle at a
-given time and position. The concentration at the cyclist's breathing position
-is obtained by summing the contributions of all active puffs and adding the
-background concentration \cite{zannetti1990air}.
+given time and position. The total concentration at the cyclist is
+\begin{equation}
+C_{\text{cyclist}}(t)
+=
+C_{\text{bg}}
++
+\sum_{k\,:\,t_k \le t}
+C_{p_k}(t),
+\label{eq:total}
+\end{equation}
+with $C_{\text{bg}}$ the background concentration
+(20\,\textmu g\,m$^{-3}$ in Lausanne, \cite{vaud2025no2}).
 
 The code is organised in four C modules:
 \begin{itemize}
-  \item \texttt{puff.c} — concentration of a single puff at a receptor;
-  \item \texttt{traffic.c} — emission of puffs from vehicles on a lattice;
-  \item \texttt{emissions.c} — NO$_2$ mass per puff from the fleet;
-  \item \texttt{main.c} — time loop, memory management, CSV output.
+  \item \texttt{puff.c}: Gaussian puff concentration at a receptor;
+  \item \texttt{traffic.c}: vehicle lattice and puff emission;
+  \item \texttt{emissions.c}: fleet-averaged NO$_2$ mass per puff;
+  \item \texttt{main.c}: time loop and CSV output.
 \end{itemize}
+
+\subsection{Geometry and sign convention}\label{sec:geometry}
+
+The road is aligned with the $y$-axis, oriented South to North
+($+y$ is North). The lateral direction is $x$ ($+x$ is East), and the
+vertical direction is $z$ ($+z$ is up).
+
+The cyclist rides North at constant speed $V_{\text{cyc}}$ along the
+line $x = 0$. Traffic drives on the right: the lane of the same
+direction is on the left of the cyclist (west, $x < 0$) and the oncoming
+lane is further left. The baseline configuration has two lanes:
+lane 1 at $x = -1$\,m (same direction as the cyclist) and lane 2 at
+$x = -5$\,m (oncoming). The baseline wind is NNW (wind from North-North-West,
+blowing toward South-South-East), which gives a headwind component
+$W_y < 0$ and a lateral drift $W_x > 0$.
 
 \subsection{Gaussian puff concentration}
 
@@ -102,23 +126,10 @@ is the mixing height [m] \cite{collaud2014boundary}. The three vertical
 terms correspond to the direct plume, the ground reflection, and the
 mixing-height reflection \cite{scire2000calpuff}.
 
-The total concentration at the cyclist is
-\begin{equation}
-C_{\text{cyclist}}(t)
-=
-C_{\text{bg}}
-+
-\sum_{k\,:\,t_k \le t}
-C_{p_k}(t),
-\label{eq:total}
-\end{equation}
-with $C_{\text{bg}}$ the background concentration
-(20\,\textmu g\,m$^{-3}$ in Lausanne, \cite{vaud2025no2}).
-
 \subsection{Puff kinematics and wake filter}
 
-The puff is advected by the wind only \cite{jia2025gaussian,
-ward2026puff, zannetti1990air}:
+Once emitted, the puff is advected by the wind only
+\cite{jia2025gaussian, ward2026puff, zannetti1990air}:
 \begin{equation}
 x_p(t) = x_0 + W_x\,\tau, \qquad
 y_p(t) = y_0 + W_y\,\tau,
@@ -148,11 +159,11 @@ the Gaussian model is not valid in the near wake \cite{carpentieri_wind_2012}:
 C_p = 0,
 \label{eq:filter}
 \end{equation}
-where $d \in \{+1, -1\}$ is the direction of the emitting lane. The
-recirculation region behind a passenger car is about $2h$ long
-\cite{carpentieri_wind_2012}, i.e.\ $D_{\min} = 3$\,m for $h = 1.5$\,m.
-A sensitivity test is provided in scenario 25 ($D_{\min} = 1$\,m) and
-scenario 26 ($D_{\min} = 25$\,m).
+where $d \in \{+1, -1\}$ is the direction of the emitting lane. The value
+$D_{\min} = 3$\,m is taken from the measured recirculation length behind
+a passenger car \cite{carpentieri_wind_2012}. A sensitivity test is
+provided in scenario 25 ($D_{\min} = 1$\,m) and scenario 26
+($D_{\min} = 25$\,m).
 
 \subsection{Dispersion parameters}
 
@@ -187,10 +198,9 @@ F & 0.063 & 0.9 & 0.77   & 0.42 \\
 
 The initial puff sizes $\sigma_{y0} = \sigma_{z0} = 1.2$\,m are taken from
 \cite{yu_evaluation_2020} (range 1--4\,m for light-duty vehicles) and
-the AERMOD User's Guide \cite{epa2011aermod}
-($\sigma_{z0} = 1.7\,h / 2.15$ for $h = 1.53$\,m, i.e.\ 1.2\,m).
-The quadratic combination of the turbulence-driven term and the initial
-size follows the CALPUFF formulation \cite{scire2000calpuff}.
+the AERMOD User's Guide \cite{epa2011aermod}. The quadratic combination
+of the turbulence-driven term and the initial size follows the CALPUFF
+formulation \cite{scire2000calpuff}.
 
 \subsection{Traffic model}\label{sec:traffic}
 
@@ -214,18 +224,20 @@ y_n(t) = n\,s + \phi_\ell + d_\ell\,V_{\text{car}}\,t,
 \end{equation}
 where $d_\ell \in \{+1, -1\}$ is the direction, and
 $\phi_\ell = \ell\, s / N_{\text{lanes}}$ is a phase offset that staggers
-the lanes and avoids artificial simultaneous peaks.
+the lanes. This regular lattice is the same constant-flow assumption as in
+\cite{lu2013speed} and \cite{hbefa2025}.
 
 A puff is emitted for every vehicle in the window
 $[y_{\text{cyc}} - W, y_{\text{cyc}} + W]$, with $W = 250$\,m. This window
 is a trade-off between accuracy and cost: a puff emitted at distance $D$
 reaches the cyclist after $\tau \approx D / (V_{\text{car}} - V_{\text{cyc}})$
 and is already very diluted ($\sigma_y \approx 9$\,m at $D = 250$\,m,
-$\tau \approx 33$\,s).
+$\tau \approx 33$\,s). The thresholding of puffs with a negligible
+contribution is the same optimisation as in \cite{jia2025gaussian}.
 
 \subsection{Emission model}
 
-The NO$_2$ mass per puff [mg] is
+The NO$_2$ mass per puff [mg] is \cite{jia2025gaussian}
 \begin{equation}
 Q_p = \frac{E_{\text{NO2,avg}}}{1000}\,V_{\text{car}}\,\Delta t_{\text{em}},
 \label{eq:mass}
@@ -242,20 +254,25 @@ where $f_d = 0.22$ is the diesel share of the Swiss passenger-car fleet
 and $80$\,mg\,km$^{-1}$ (diesel) are the Euro~6 limits
 \cite{swisscarinfo2026euro}, and $F_{\text{NO2}} = 0.043$ (petrol) and
 $0.245$ (diesel) are the primary NO$_2$ fractions \cite{naei2026no2}.
-
+The mass per puff is obtained from a simple mass balance
+\cite{jia2025gaussian, scire2000calpuff}:
+$E_{\text{NO2,avg}}/1000$ gives mg\,m$^{-1}$, multiplied by $V_{\text{car}}$
+gives mg\,s$^{-1}$, and multiplied by $\Delta t_{\text{em}}$ gives the mass
+in one puff.
 
 \subsection{Numerical parameters}
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Summary of the numerical parameters.}
+\caption{Summary of the numerical parameters. Values without a source are
+representative values for Lausanne (design choices).}
 \label{tab:params}
 \begin{tabular}{llll}
 \hline
 Parameter & Symbol & Value & Source \\
 \hline
-Simulation duration & $T$ & 3600\,s & --- \\
+Simulation duration & $T$ & 3600\,s & representative value \\
 Time step & $\Delta t$ & 0.1\,s & \cite{jia2025gaussian} \\
 Emission interval & $\Delta t_{\text{em}}$ & 0.2\,s & \cite{jia2025gaussian} \\
 Puff lifetime & $t_{\max}$ & 120\,s & \cite{jia2025gaussian} \\
@@ -263,12 +280,12 @@ Spatial window & $W$ & 250\,m & \cite{jia2025gaussian} \\
 Wake filter & $D_{\min}$ & 3\,m & \cite{carpentieri_wind_2012} \\
 Initial size & $\sigma_{y0}, \sigma_{z0}$ & 1.2\,m & \cite{yu_evaluation_2020, epa2011aermod} \\
 Mixing height & $H_M$ & 1000\,m & \cite{collaud2014boundary} \\
-Stability class & --- & D & \cite{scire1984mesopuff} \\
+Stability class & --- & D (default) & \cite{scire1984mesopuff} \\
 Cyclist speed & $V_{\text{cyc}}$ & 5\,m\,s$^{-1}$ & \cite{zuurbier2009minute} \\
-Car speed & $V_{\text{car}}$ & 12.5\,m\,s$^{-1}$ & --- \\
+Car speed & $V_{\text{car}}$ & 12.5\,m\,s$^{-1}$ & representative value \\
 Daily traffic & TJM & 15\,000\,veh\,day$^{-1}$ & \cite{lausanne2026mobilite} \\
-Wind speed & $V_{\text{wind}}$ & 3.33\,m\,s$^{-1}$ & --- \\
-Wind direction & --- & NNW (337.5$^\circ$) & --- \\
+Wind speed & $V_{\text{wind}}$ & 3.33\,m\,s$^{-1}$ & representative value \\
+Wind direction & --- & NNW (337.5$^\circ$) & representative value \\
 Diesel share & $f_d$ & 0.22 & \cite{swisscarinfo2026diesel} \\
 Background & $C_{\text{bg}}$ & 20\,\textmu g\,m$^{-3}$ & \cite{vaud2025no2} \\
 Cyclist height & $z_{\text{cyc}}$ & 1.5\,m & \cite{otte2017posture} \\
@@ -293,6 +310,7 @@ Thirty-two scenarios are defined in \texttt{parameters.m}:
   \item 25--26: $D_{\min}$ sensitivity (1\,m, 25\,m);
   \item 27--31: time-step convergence ($\Delta t$ from 0.4\,s to 0.025\,s).
 \end{itemize}
+
 \section{Results}\label{results}
 
 Describe the results. Give your assessment of whether they are
