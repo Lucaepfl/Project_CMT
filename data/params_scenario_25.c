@@ -1,6 +1,6 @@
 #include "params.h"
 
-// Scenario 25: dist_min_25
+// Scenario 25: dist_min_1
 
 const double PI = 3.14159265358979323846;
 const int SCENARIO_ID = 25;
@@ -40,7 +40,7 @@ const double F_NO2_DIESEL = 0.245;
 const double DIESEL_SHARE = 0.22;
 
 // --- Puff Model ---
-const double DISTANCE_MIN = 25;
+const double DISTANCE_MIN = 1;
 const double DT_EMISSION = 0.2;
 const double AGE_MAX = 120;
 const double HALF_WINDOW = 250;

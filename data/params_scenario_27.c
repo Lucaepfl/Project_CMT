@@ -1,13 +1,13 @@
 #include "params.h"
 
-// Scenario 27: conv_2
+// Scenario 27: conv_1
 
 const double PI = 3.14159265358979323846;
 const int SCENARIO_ID = 27;
 
 // --- General ---
 const double SIMULATION_DURATION = 600;
-const double TIME_STEP = 0.2;
+const double TIME_STEP = 0.4;
 
 // --- Traffic ---
 const double V_CYCLIST = 5;
@@ -41,7 +41,7 @@ const double DIESEL_SHARE = 0.22;
 
 // --- Puff Model ---
 const double DISTANCE_MIN = 3;
-const double DT_EMISSION = 0.4;
+const double DT_EMISSION = 0.8;
 const double AGE_MAX = 120;
 const double HALF_WINDOW = 250;
 const double SIGMA_Y0 = 1.2;

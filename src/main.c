@@ -41,8 +41,12 @@ int main() {
     // q_lane is the flow rate per lane [veh/s].
     // spacing is the distance between two consecutive vehicles [m].
     double q_lane = (TJM / N_LANES) / 86400.0;
+    if (q_lane <= 0.0) {
+        fprintf(stderr, "Error: TJM must be > 0 (q_lane = %g)\n", q_lane);
+        return 1;
+    }
     double spacing = V_CAR / q_lane;
-
+    
     // Timing variables
     double next_emission_time = 0.0;
     double C_traffic_max = 0.0;
@@ -79,6 +83,7 @@ int main() {
                 // Stagger the lanes along Y so that vehicles of different lanes 
                 // are not side by side. Lane i has phase i * spacing / N_LANES.
                 // This avoids artificial simultaneous peaks.
+                // Note: if N_LANES = 1, phase = 0 (no staggering, single lane).
                 double phase = (double) i * spacing / N_LANES;
                 emit_lane(puffs, &num_puffs, t, y_cyclist, LANES_X[i], LANES_DIR[i], spacing, phase);
             }

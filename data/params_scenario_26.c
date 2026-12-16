@@ -1,13 +1,13 @@
 #include "params.h"
 
-// Scenario 26: conv_1
+// Scenario 26: dist_min_25
 
 const double PI = 3.14159265358979323846;
 const int SCENARIO_ID = 26;
 
 // --- General ---
-const double SIMULATION_DURATION = 600;
-const double TIME_STEP = 0.4;
+const double SIMULATION_DURATION = 3600;
+const double TIME_STEP = 0.1;
 
 // --- Traffic ---
 const double V_CYCLIST = 5;
@@ -40,8 +40,8 @@ const double F_NO2_DIESEL = 0.245;
 const double DIESEL_SHARE = 0.22;
 
 // --- Puff Model ---
-const double DISTANCE_MIN = 3;
-const double DT_EMISSION = 0.8;
+const double DISTANCE_MIN = 25;
+const double DT_EMISSION = 0.2;
 const double AGE_MAX = 120;
 const double HALF_WINDOW = 250;
 const double SIGMA_Y0 = 1.2;

@@ -11,7 +11,7 @@
 %  Usage   : run the C simulations of scenarios 26 to 30 first (see README),
 %            then run this script. Any working directory works (paths are
 %            relative to this file).
-%  Input   : Results/scenario_XX.csv (XX = 26..30), parameters.m,
+%  Input   : Results/scenario_XX.csv (XX = 27..31), parameters.m,
 %            calculate_dose.m
 %  Output  : Results/convergence_dt.csv, docs/figures/fig_convergence_dt.png
 %  Requires: MATLAB R2017b+, save_figure.m

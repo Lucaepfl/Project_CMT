@@ -16,8 +16,9 @@ void emit_lane(Puff *puffs, int *num_puffs, double t, double y_cyclist,
     // --- 2. Find vehicles in the window ---
     // The 'spacing' argument [m] was pre-computed in main.c from the daily 
     // traffic (TJM [veh/day]) to represent the average distance between two vehicles.
-    // Source: This "constant spacing" approach (fundamental traffic flow equation)
-    // is standard in traffic emission models like COPERT (cited in HBEFA 5.1, p. 11).
+    // Source: This "constant spacing" approach (fundamental traffic flow equation
+    // Flow = Speed x Density; Lu & Meng 2013, Sec. 2, Eq. 1, p. 2) is standard in
+    // traffic emission models like COPERT (cited in HBEFA 5.1, p. 11).
     //
     // The 'phase' shifts the whole line of vehicles of this lane along Y.
     // Without it, all lanes would carry vehicles at the SAME y (cars side by side 

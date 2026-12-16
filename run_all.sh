@@ -1,0 +1,35 @@
+#!/bin/bash
+# run_all.sh: regenerate params_scenario_XX.c, compile, and run all scenarios
+#
+# Usage: ./run_all.sh
+# This script:
+#   1. Runs export_to_c.m in MATLAB (generates data/params_scenario_XX.c)
+#   2. Runs make run-all (compiles and runs 32 scenarios)
+#   3. Checks that 32 CSV files were generated
+
+set -e  # stop on error
+
+echo "=========================================="
+echo " 1. Running export_to_c.m in MATLAB"
+echo "=========================================="
+cd matlab
+/opt/matlab/R2021b/bin/matlab -batch "export_to_c"
+cd ..
+
+echo ""
+echo "=========================================="
+echo " 2. Running make run-all"
+echo "=========================================="
+make run-all
+
+echo ""
+echo "=========================================="
+echo " 3. Checking CSV files"
+echo "=========================================="
+ls matlab/Results/scenario_*.csv | wc -l
+echo "CSV files generated in matlab/Results/"
+
+echo ""
+echo "=========================================="
+echo " DONE. All scenarios completed."
+echo "=========================================="

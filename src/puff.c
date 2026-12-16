@@ -40,14 +40,18 @@ double calc_puff_concentration(Puff p, double t_now, double x_recept, double y_r
     //          Gaussian; Abstract (p. 9): no near-wake dispersion model exists.
     //          Jia et al. (2025), Scientific Reports 15:18710, Discussion (p. 7) and Appendix A, item 6
     //          (p. 10): the Gaussian puff model does not account for wakes.
-    // DISTANCE_MIN = 3 m by default.    
+    // DISTANCE_MIN = 3 m by default.
+    // Note: the norm is insensitive to the sign, so the order of the two terms
+    // does not affect the result. We write (vehicle - puff) for clarity.
     double sep_x = WIND_X * age;
     double sep_y = (V_CAR * p.direction - WIND_Y) * age;
+
     if (sqrt(sep_x * sep_x + sep_y * sep_y) < DISTANCE_MIN) return 0.0;
     
     // --- 3. Dispersion parameters (MESOPUFF II) ---
     // Stability class coefficients (Scire et al., 1984, MESOPUFF II, Table 6, p. 28)
-    // STAB is an index: 1=A, 2=B, 3=C, 4=D, 5=E, 6=F
+    // STAB is an index into STAB_CLASSES ('ABCDEF' in parameters.m):
+    // 1=A, 2=B, 3=C, 4=D, 5=E, 6=F.    
     static const double STAB_COEFFS[6][4] = {
         {0.36,  0.9, 0.00023, 2.10},  // A
         {0.25,  0.9, 0.058,   1.09},  // B
