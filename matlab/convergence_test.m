@@ -5,10 +5,10 @@
 %  Purpose : sensitivity of the inhaled traffic dose and of the peak
 %            concentration to the time steps (TIME_STEP, DT_EMISSION),
 %            each step being divided by 2 from one scenario to the next
-%            (scenarios 26 to 30). Gives the relative change between
+%            (scenarios 27 to 31). Gives the relative change between
 %            refinements and the observed order of convergence
 %            (method detailed in RAMASWAMI, 2005, p.210).
-%  Usage   : run the C simulations of scenarios 26 to 30 first (see README),
+%  Usage   : run the C simulations of scenarios 27 to 31 first (see README),
 %            then run this script. Any working directory works (paths are
 %            relative to this file).
 %  Input   : Results/scenario_XX.csv (XX = 27..31), parameters.m,
@@ -31,7 +31,7 @@ fig_dir     = fullfile(fileparts(script_dir), 'docs', 'figures');
 p = parameters();
 Q = p.Q_BREATH;
 
-ids = 26:30;                 % coarse -> fine (each step divided by 2)
+ids = 27:31;                 % coarse -> fine (each step divided by 2)
 n = numel(ids);
 dt = zeros(n,1); dt_em = zeros(n,1);
 M_traf = zeros(n,1); M_tot = zeros(n,1); Cmax = zeros(n,1);
