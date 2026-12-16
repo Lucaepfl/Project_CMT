@@ -51,21 +51,248 @@ requirement for this project.}
 
 \section{Approach used}\label{approach-used}
 
-Here are some sources for the Gaussian puff model : \cite{scire1984mesopuff} and \cite{jia2025gaussian}
+\subsection{Overview of the model}
 
-Describe the approach taken to solve the problem. Include relevant
-mathematical relationships, models, algorithms, data, etc. Is the model
-mechanistic or empirical (e.g., conservation equation, or a parametrized
-relationship between input and output)? Do you use the program for
-forecasting/prediction, or inference (e.g., understand model
-parameters)?
+We use a \textbf{Gaussian puff model} \cite{jia2025gaussian, scire1984mesopuff}
+to simulate the dispersion of NO$_2$ emitted by road traffic around a cyclist.
+The model is \textbf{mechanistic}: it solves the advection-dispersion equation
+analytically for a series of discrete puffs, each emitted by a vehicle at a
+given time and position. The concentration at the cyclist's breathing position
+is obtained by summing the contributions of all active puffs and adding the
+background concentration \cite{zannetti1990air}.
 
-Provide citation to literature where appropriate, particularly to
-compare your approach to existing work (whether it is similar or
-different).
+The code is organised in four C modules:
+\begin{itemize}
+  \item \texttt{puff.c} — concentration of a single puff at a receptor;
+  \item \texttt{traffic.c} — emission of puffs from vehicles on a lattice;
+  \item \texttt{emissions.c} — NO$_2$ mass per puff from the fleet;
+  \item \texttt{main.c} — time loop, memory management, CSV output.
+\end{itemize}
 
-Sources for sigma0 : \cite{carpentieri_wind_2012}\cite{yu_evaluation_2020}\cite{benson_modifications_1982} (to check but Benson gives a value of 2.5m, while Yu a value btw 1-4m, 1.2m = what is used by CALINE4, 1.7m = what is used by AERMOD)
+\subsection{Gaussian puff concentration}
 
+The NO$_2$ concentration [mg\,m$^{-3}$] at the receptor
+$(x_r, y_r, z_r)$ due to a single puff $p$ is \cite{jia2025gaussian,
+scire2000calpuff, zannetti1990air}:
+\begin{equation}
+\boxed{
+C_p
+=
+\frac{Q_p}{(2\pi)^{3/2}\,\sigma_x\,\sigma_y\,\sigma_z}
+\exp\!\left(-\frac{\Delta x^2}{2\sigma_x^2}\right)
+\exp\!\left(-\frac{\Delta y^2}{2\sigma_y^2}\right)
+\left[
+\exp\!\left(-\frac{\Delta z^2}{2\sigma_z^2}\right)
++ \exp\!\left(-\frac{(z_p + z_r)^2}{2\sigma_z^2}\right)
++ \exp\!\left(-\frac{(2 H_M - z_p - z_r)^2}{2\sigma_z^2}\right)
+\right]
+}
+\label{eq:puff}
+\end{equation}
+where
+\begin{align}
+\Delta x &= x_p(t) - x_r, &
+\Delta y &= y_p(t) - y_r, &
+\Delta z &= z_p - z_r,
+\end{align}
+$Q_p$ is the NO$_2$ mass in the puff [mg], $\sigma_x = \sigma_y$ is the
+horizontal dispersion [m] (isotropic assumption \cite{zannetti1990air,
+scire2000calpuff}), $\sigma_z$ is the vertical dispersion [m], and $H_M$
+is the mixing height [m] \cite{collaud2014boundary}. The three vertical
+terms correspond to the direct plume, the ground reflection, and the
+mixing-height reflection \cite{scire2000calpuff}.
+
+The total concentration at the cyclist is
+\begin{equation}
+C_{\text{cyclist}}(t)
+=
+C_{\text{bg}}
++
+\sum_{k\,:\,t_k \le t}
+C_{p_k}(t),
+\label{eq:total}
+\end{equation}
+with $C_{\text{bg}}$ the background concentration
+(20\,\textmu g\,m$^{-3}$ in Lausanne, \cite{vaud2025no2}).
+
+\subsection{Puff kinematics and wake filter}
+
+The puff is advected by the wind only \cite{jia2025gaussian,
+ward2026puff, zannetti1990air}:
+\begin{equation}
+x_p(t) = x_0 + W_x\,\tau, \qquad
+y_p(t) = y_0 + W_y\,\tau,
+\end{equation}
+where $\tau = t - t_k$ is the puff age [s], and $(W_x, W_y)$ is the wind
+vector [m\,s$^{-1}$]. The vehicle motion is taken into account at emission
+time (see \S\ref{sec:traffic}).
+
+The distance travelled by the puff in the air is
+\begin{equation}
+d(\tau) = V_{\text{wind}}\,\tau,
+\qquad
+V_{\text{wind}} = \sqrt{W_x^2 + W_y^2}.
+\label{eq:dist}
+\end{equation}
+
+Puffs closer than $D_{\min}$ to the emitting vehicle are rejected, because
+the Gaussian model is not valid in the near wake \cite{carpentieri_wind_2012}:
+\begin{equation}
+\sqrt{
+\left(W_x\,\tau\right)^2
++
+\left(V_{\text{car}}\,d - W_y\,\tau\right)^2
+}
+< D_{\min}
+\;\Longrightarrow\;
+C_p = 0,
+\label{eq:filter}
+\end{equation}
+where $d \in \{+1, -1\}$ is the direction of the emitting lane. The
+recirculation region behind a passenger car is about $2h$ long
+\cite{carpentieri_wind_2012}, i.e.\ $D_{\min} = 3$\,m for $h = 1.5$\,m.
+A sensitivity test is provided in scenario 25 ($D_{\min} = 1$\,m) and
+scenario 26 ($D_{\min} = 25$\,m).
+
+\subsection{Dispersion parameters}
+
+The puff growth follows the MESOPUFF II power law
+\cite{scire1984mesopuff, scire2000calpuff}:
+\begin{equation}
+\sigma_y = \sqrt{\left(a_y\, d^{b_y}\right)^2 + \sigma_{y0}^2},
+\qquad
+\sigma_z = \sqrt{\left(a_z\, d^{b_z}\right)^2 + \sigma_{z0}^2},
+\label{eq:sigma}
+\end{equation}
+with the stability-class coefficients $(a_y, b_y, a_z, b_z)$ from
+Table~6 of \cite{scire1984mesopuff}:
+\begin{table}[htbp]
+\centering
+\small
+\caption{MESOPUFF II coefficients \cite{scire1984mesopuff}.}
+\label{tab:stab}
+\begin{tabular}{lcccc}
+\hline
+Class & $a_y$ & $b_y$ & $a_z$ & $b_z$ \\
+\hline
+A & 0.36 & 0.9 & 0.00023 & 2.10 \\
+B & 0.25 & 0.9 & 0.058   & 1.09 \\
+C & 0.19 & 0.9 & 0.11    & 0.91 \\
+D & 0.13 & 0.9 & 0.57    & 0.58 \\
+E & 0.096 & 0.9 & 0.85   & 0.47 \\
+F & 0.063 & 0.9 & 0.77   & 0.42 \\
+\hline
+\end{tabular}
+\end{table}
+
+The initial puff sizes $\sigma_{y0} = \sigma_{z0} = 1.2$\,m are taken from
+\cite{yu_evaluation_2020} (range 1--4\,m for light-duty vehicles) and
+the AERMOD User's Guide \cite{epa2011aermod}
+($\sigma_{z0} = 1.7\,h / 2.15$ for $h = 1.53$\,m, i.e.\ 1.2\,m).
+The quadratic combination of the turbulence-driven term and the initial
+size follows the CALPUFF formulation \cite{scire2000calpuff}.
+
+\subsection{Traffic model}\label{sec:traffic}
+
+Vehicles are placed on a regular lattice of spacing
+\begin{equation}
+s = \frac{V_{\text{car}}}{q_{\text{lane}}},
+\qquad
+q_{\text{lane}} = \frac{\text{TJM}}{N_{\text{lanes}} \times 86400},
+\label{eq:spacing}
+\end{equation}
+where TJM is the daily traffic [veh\,day$^{-1}$] \cite{lausanne2026mobilite}
+and $N_{\text{lanes}}$ is the number of lanes. This constant-flow assumption
+is the fundamental traffic flow equation $q = V \times K$
+\cite{lu2013speed} and is used in macroscopic emission models such as COPERT
+\cite{hbefa2025}.
+
+At time $t$, the $n$-th vehicle of lane $\ell$ is at
+\begin{equation}
+y_n(t) = n\,s + \phi_\ell + d_\ell\,V_{\text{car}}\,t,
+\label{eq:lattice}
+\end{equation}
+where $d_\ell \in \{+1, -1\}$ is the direction, and
+$\phi_\ell = \ell\, s / N_{\text{lanes}}$ is a phase offset that staggers
+the lanes and avoids artificial simultaneous peaks.
+
+A puff is emitted for every vehicle in the window
+$[y_{\text{cyc}} - W, y_{\text{cyc}} + W]$, with $W = 250$\,m. This window
+is a trade-off between accuracy and cost: a puff emitted at distance $D$
+reaches the cyclist after $\tau \approx D / (V_{\text{car}} - V_{\text{cyc}})$
+and is already very diluted ($\sigma_y \approx 9$\,m at $D = 250$\,m,
+$\tau \approx 33$\,s).
+
+\subsection{Emission model}
+
+The NO$_2$ mass per puff [mg] is
+\begin{equation}
+Q_p = \frac{E_{\text{NO2,avg}}}{1000}\,V_{\text{car}}\,\Delta t_{\text{em}},
+\label{eq:mass}
+\end{equation}
+with
+\begin{align}
+E_{\text{NO2,avg}}
+&= (1 - f_d)\,E_{\text{NO2,petrol}} + f_d\,E_{\text{NO2,diesel}},\\
+E_{\text{NO2,fuel}}
+&= F_{\text{NO2,fuel}}\,E_{\text{NOX,fuel}},
+\end{align}
+where $f_d = 0.22$ is the diesel share of the Swiss passenger-car fleet
+\cite{swisscarinfo2026diesel}, $E_{\text{NOX}} = 60$\,mg\,km$^{-1}$ (petrol)
+and $80$\,mg\,km$^{-1}$ (diesel) are the Euro~6 limits
+\cite{swisscarinfo2026euro}, and $F_{\text{NO2}} = 0.043$ (petrol) and
+$0.245$ (diesel) are the primary NO$_2$ fractions \cite{naei2026no2}.
+
+
+\subsection{Numerical parameters}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Summary of the numerical parameters.}
+\label{tab:params}
+\begin{tabular}{llll}
+\hline
+Parameter & Symbol & Value & Source \\
+\hline
+Simulation duration & $T$ & 3600\,s & --- \\
+Time step & $\Delta t$ & 0.1\,s & \cite{jia2025gaussian} \\
+Emission interval & $\Delta t_{\text{em}}$ & 0.2\,s & \cite{jia2025gaussian} \\
+Puff lifetime & $t_{\max}$ & 120\,s & \cite{jia2025gaussian} \\
+Spatial window & $W$ & 250\,m & \cite{jia2025gaussian} \\
+Wake filter & $D_{\min}$ & 3\,m & \cite{carpentieri_wind_2012} \\
+Initial size & $\sigma_{y0}, \sigma_{z0}$ & 1.2\,m & \cite{yu_evaluation_2020, epa2011aermod} \\
+Mixing height & $H_M$ & 1000\,m & \cite{collaud2014boundary} \\
+Stability class & --- & D & \cite{scire1984mesopuff} \\
+Cyclist speed & $V_{\text{cyc}}$ & 5\,m\,s$^{-1}$ & \cite{zuurbier2009minute} \\
+Car speed & $V_{\text{car}}$ & 12.5\,m\,s$^{-1}$ & --- \\
+Daily traffic & TJM & 15\,000\,veh\,day$^{-1}$ & \cite{lausanne2026mobilite} \\
+Wind speed & $V_{\text{wind}}$ & 3.33\,m\,s$^{-1}$ & --- \\
+Wind direction & --- & NNW (337.5$^\circ$) & --- \\
+Diesel share & $f_d$ & 0.22 & \cite{swisscarinfo2026diesel} \\
+Background & $C_{\text{bg}}$ & 20\,\textmu g\,m$^{-3}$ & \cite{vaud2025no2} \\
+Cyclist height & $z_{\text{cyc}}$ & 1.5\,m & \cite{otte2017posture} \\
+Tailpipe height & $z_{\text{exh}}$ & 0.3\,m & \cite{jonasson2001nord} \\
+Cyclist ventilation & $Q_b$ & 29.1\,L\,min$^{-1}$ & \cite{zuurbier2009minute} \\
+Rest ventilation & $Q_{\text{rest}}$ & 4.3\,L\,min$^{-1}$ & \cite{epa2011efh} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Sensitivity analysis}
+
+Thirty-two scenarios are defined in \texttt{parameters.m}:
+\begin{itemize}
+  \item 00: standard (22\% diesel, NNW wind);
+  \item 01--03: wind speed and stability class (B, D, E);
+  \item 04: diesel-heavy fleet (30\%);
+  \item 05--07: time of day (background 24, 25, 14\,\textmu g\,m$^{-3}$);
+  \item 08--13: lateral distance (0.5, 0.75, 1.5, 2, 3, 5\,m);
+  \item 14--23: wind direction (10 azimuths);
+  \item 24: 4-lane artery (TJM = 35\,000\,veh\,day$^{-1}$);
+  \item 25--26: $D_{\min}$ sensitivity (1\,m, 25\,m);
+  \item 27--31: time-step convergence ($\Delta t$ from 0.4\,s to 0.025\,s).
+\end{itemize}
 \section{Results}\label{results}
 
 Describe the results. Give your assessment of whether they are
