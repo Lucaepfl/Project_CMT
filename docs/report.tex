@@ -4,6 +4,10 @@
 \author{IZZO Luca, NIGGLI Timo}
 \date{}
 \usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{caption}
+\captionsetup[table]{justification=centering}
 \graphicspath{{figures/}}
 \begin{document}
 \maketitle
@@ -57,18 +61,8 @@ We use a \textbf{Gaussian puff model} \cite{jia2025gaussian, scire1984mesopuff}
 to simulate the dispersion of NO$_2$ emitted by road traffic around a cyclist.
 The model is \textbf{mechanistic}: it solves the advection-dispersion equation
 analytically for a series of discrete puffs, each emitted by a vehicle at a
-given time and position. The total concentration at the cyclist is
-\begin{equation}
-C_{\text{cyclist}}(t)
-=
-C_{\text{bg}}
-+
-\sum_{k\,:\,t_k \le t}
-C_{p_k}(t),
-\label{eq:total}
-\end{equation}
-with $C_{\text{bg}}$ the background concentration
-(20\,\textmu g\,m$^{-3}$ in Lausanne, \cite{vaud2025no2}).
+given time and position. The concentration at the cyclist is the sum of the
+contributions of all active puffs, plus the background concentration.
 
 The code is organised in four C modules:
 \begin{itemize}
@@ -80,9 +74,10 @@ The code is organised in four C modules:
 
 \subsection{Geometry and sign convention}\label{sec:geometry}
 
-The road is aligned with the $y$-axis, oriented South to North
-($+y$ is North). The lateral direction is $x$ ($+x$ is East), and the
-vertical direction is $z$ ($+z$ is up).
+We work in a right-handed orthonormal coordinate system $(x, y, z)$ with
+$+x$ East, $+y$ North, and $+z$ up. The road is aligned with the $y$-axis,
+oriented South to North. The lateral direction is $x$, and the vertical
+direction is $z$.
 
 The cyclist rides North at constant speed $V_{\text{cyc}}$ along the
 line $x = 0$. Traffic drives on the right: the lane of the same
@@ -91,9 +86,22 @@ lane is further left. The baseline configuration has two lanes:
 lane 1 at $x = -1$\,m (same direction as the cyclist) and lane 2 at
 $x = -5$\,m (oncoming). The baseline wind is NNW (wind from North-North-West,
 blowing toward South-South-East), which gives a headwind component
-$W_y < 0$ and a lateral drift $W_x > 0$.
+$V_y < 0$ and a lateral drift $V_x > 0$.
 
 \subsection{Gaussian puff concentration}
+
+The total concentration at the cyclist is
+\begin{equation}
+C_{\text{cyclist}}(t)
+=
+C_{\text{bg}}
++
+\sum_{k\,:\,t_k \le t}
+C_{p_k}(t),
+\label{eq:total}
+\end{equation}
+with $C_{\text{bg}}$ the background concentration
+(20\,\textmu g\,m$^{-3}$ in Lausanne, \cite{vaud2025no2}).
 
 The NO$_2$ concentration [mg\,m$^{-3}$] at the receptor
 $(x_r, y_r, z_r)$ due to a single puff $p$ is \cite{jia2025gaussian,
@@ -131,10 +139,10 @@ mixing-height reflection \cite{scire2000calpuff}.
 Once emitted, the puff is advected by the wind only
 \cite{jia2025gaussian, ward2026puff, zannetti1990air}:
 \begin{equation}
-x_p(t) = x_0 + W_x\,\tau, \qquad
-y_p(t) = y_0 + W_y\,\tau,
+x_p(t) = x_0 + V_x\,\tau, \qquad
+y_p(t) = y_0 + V_y\,\tau,
 \end{equation}
-where $\tau = t - t_k$ is the puff age [s], and $(W_x, W_y)$ is the wind
+where $\tau = t - t_k$ is the puff age [s], and $(V_x, V_y)$ is the wind
 vector [m\,s$^{-1}$]. The vehicle motion is taken into account at emission
 time (see \S\ref{sec:traffic}).
 
@@ -142,7 +150,7 @@ The distance travelled by the puff in the air is
 \begin{equation}
 d(\tau) = V_{\text{wind}}\,\tau,
 \qquad
-V_{\text{wind}} = \sqrt{W_x^2 + W_y^2}.
+V_{\text{wind}} = \sqrt{V_x^2 + V_y^2}.
 \label{eq:dist}
 \end{equation}
 
@@ -150,9 +158,9 @@ Puffs closer than $D_{\min}$ to the emitting vehicle are rejected, because
 the Gaussian model is not valid in the near wake \cite{carpentieri_wind_2012}:
 \begin{equation}
 \sqrt{
-\left(W_x\,\tau\right)^2
+\left(V_x\,\tau\right)^2
 +
-\left(V_{\text{car}}\,d - W_y\,\tau\right)^2
+\left(V_{\text{car}}\,d - V_y\,\tau\right)^2
 }
 < D_{\min}
 \;\Longrightarrow\;
@@ -177,7 +185,7 @@ The puff growth follows the MESOPUFF II power law
 \end{equation}
 with the stability-class coefficients $(a_y, b_y, a_z, b_z)$ from
 Table~6 of \cite{scire1984mesopuff}:
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \caption{MESOPUFF II coefficients \cite{scire1984mesopuff}.}
@@ -262,13 +270,16 @@ in one puff.
 
 \subsection{Numerical parameters}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \caption{Summary of the numerical parameters. Values without a source are
 representative values for Lausanne (design choices).}
 \label{tab:params}
-\begin{tabular}{llll}
+\begin{tabular}{>{\centering\arraybackslash}p{3.2cm}
+                >{\centering\arraybackslash}p{1.4cm}
+                >{\centering\arraybackslash}p{2.8cm}
+                >{\centering\arraybackslash}p{4.2cm}}
 \hline
 Parameter & Symbol & Value & Source \\
 \hline
