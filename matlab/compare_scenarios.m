@@ -278,9 +278,8 @@ if ~isempty(idx)
     plot([0 0], [0.5 numel(idx) + 0.5], 'k-', 'LineWidth', 1);
     yticks(1:numel(idx)); yticklabels(label(idx));
     xlabel(xlab);
-    title(sprintf('Sensitivity of the traffic contribution (reference: %s)', ...
-                  strrep(char(sc_name(iref)), '_', ' ')));
-    family_legend(fams, cmap);
+    shown = ismember(fams, family(idx));   % only families that have a bar
+    family_legend(fams(shown), cmap(shown, :));
     style_axes(gca);
     fig_list(end+1, :) = {f2, 'fig_02_tornado'};
 end
@@ -483,6 +482,7 @@ function fam = family_of(changed)
         'LANES_DIR',      'Traffic / road'
         'V_CAR',          'Speeds'
         'V_CYCLIST',      'Speeds'
+        'DISTANCE_MIN',   'Minimum distance (wake cut-off)'
         'Q_BREATH',       'Breathing'
         'Q_BREATH_REST',  'Breathing'
     };
