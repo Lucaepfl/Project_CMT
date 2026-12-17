@@ -30,32 +30,72 @@ copy) parts of your project proposal here. The report should be written
 in a professional manner suitable for submission to a client or
 publication.
 
-\section{Deviations from project
-proposal}\label{deviations-from-project-proposal}
-The main deviation from the proposal comes from the abandonment of the comparison between two different Gaussian models (Gaussian line source and puff models), and we only retained the Gaussian puff model. Aware of the error in the first meters after exhaust fume was emitted, we first selected a cutoff before deciding to record all values by adding initial wake parameters. We also decided not to implement another Gaussian model as a physical validation, since it would have presented the same uncertainties in the near wake field as the Gaussian puff model. 
+\section{Deviations from project proposal}\label{deviations-from-project-proposal}
 
+The main deviation is the abandonment of the comparison between the Gaussian
+line-source and puff models: we retained only the Gaussian puff model, which
+is better suited to a moving cyclist and moving vehicles. Aware of the error
+in the first meters after emission, we first selected a cutoff before
+deciding to record all values by adding initial wake parameters. We also
+decided not to implement another Gaussian model as a physical validation,
+since it would have presented the same uncertainties in the near wake field.
 
-\textbf{\textit{Describe briefly major deviations from the original project proposal, if
-any, in terms of topic, scope, approach, or schedule.}}
+The scope was extended from a few scenarios to 32, covering wind speed,
+wind direction, stability class, fleet composition, time of day, lateral
+distance, number of lanes, wake filter threshold, and numerical convergence.
+The data sources were updated (wind, background NO$_2$, traffic, emission
+factors).
 
 \section{Introduction to the problem}\label{introduction-to-the-problem}
 
-Why would anyone be interested in this topic: curiosity, societal
-implications, development of the technology? Provide citation to
-literature where appropriate.
+\subsection{Context}
 
-Definition of project scope:
+Air pollution is a major public health concern, particularly in urban areas
+\cite{WHO2021}. Nitrogen dioxide (NO$_2$) is one of the most harmful
+pollutants emitted by road traffic, and cyclists are particularly exposed
+because of their proximity to vehicle exhausts and their elevated breathing
+rate \cite{zuurbier2009minute}. 
 
+\subsection{Definition of project scope}
+
+\paragraph{Processes included.}
+The model accounts for:
 \begin{itemize}
-\tightlist
-\item
-  what processes will you include / exclude
-\item
-  what scenarios will you consider
+  \item the emission of NO$_2$ from road traffic (petrol and diesel
+        vehicles, Euro 6 limits, fleet-averaged);
+  \item the transport of puffs by the wind;
+  \item the dispersion of puffs (Gaussian model, MESOPUFF II power law,
+        ground and mixing-height reflections);
+  \item the wake filter (puffs closer than 3\,m to the emitting vehicle
+        are rejected, where the Gaussian model is not valid);
+  \item the background concentration (20\,\textmu g\,m$^{-3}$ in Lausanne);
+  \item the comparison between the cyclist's exposure and that of a person
+        at rest (breathing rates from the literature).
 \end{itemize}
 
-\emph{Note that novelty of the question, approach, or finding is not a
-requirement for this project.}
+\paragraph{Processes excluded.}
+The model does \emph{not} account for:
+\begin{itemize}
+  \item terrain effects (the road is flat);
+  \item vehicle-induced turbulence beyond the wake filter;
+  \item variable wind or traffic conditions (the wind and the traffic flow
+        are assumed constant over the 1-hour simulation).
+\end{itemize}
+
+\paragraph{Scenarios.}
+Thirty-two scenarios are simulated. They explore the sensitivity to:
+\begin{itemize}
+  \item wind speed (strong, weak) and stability class (B, D, E);
+  \item fleet composition (22\% vs 30\% diesel);
+  \item time of day (background concentration: morning, midday, evening);
+  \item lateral distance between the cyclist and the vehicles (0.5 to 5\,m);
+  \item wind direction (10 azimuths);
+  \item number of lanes (2 vs 4) and daily traffic (15\,000 vs 35\,000\,veh\,day$^{-1}$);
+  \item wake filter threshold ($D_{\min} = 1$, 3, 25\,m);
+  \item numerical convergence (time step from 0.4\,s to 0.025\,s).
+\end{itemize}
+The detailed parameter values and the sources are given in
+Section~\ref{approach-used}.
 
 \section{Approach used}\label{approach-used}
 
