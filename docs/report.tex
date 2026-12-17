@@ -16,20 +16,6 @@
 \begin{document}
 \maketitle
 
-
-The final report should be approximately 5 pages without references and
-authorship statement, but this is not a hard limit. However, if many
-figures are generated, they can be included in the appendix to keep the
-main report centered around the main conclusions.
-
-With exception to Point 1, the final report should be a standalone
-document that can be read independently of the project proposal (i.e.,
-your client should be able to understand the project without having to
-refer back to the original proposal). Therefore, you may reuse (i.e.,
-copy) parts of your project proposal here. The report should be written
-in a professional manner suitable for submission to a client or
-publication.
-
 \section{Deviations from project proposal}\label{deviations-from-project-proposal}
 
 The main deviation is the abandonment of the comparison between the Gaussian
@@ -74,28 +60,17 @@ The model accounts for:
 \end{itemize}
 
 \paragraph{Processes excluded.}
-The model does \emph{not} account for:
-\begin{itemize}
-  \item terrain effects (the road is flat);
-  \item vehicle-induced turbulence beyond the wake filter;
-  \item variable wind or traffic conditions (the wind and the traffic flow
-        are assumed constant over the 1-hour simulation).
-\end{itemize}
+The model does \emph{not} account for terrain effects (the road is flat),
+vehicle-induced turbulence beyond the wake filter, or variable wind and
+traffic conditions (assumed constant over the 1-hour simulation).
 
 \paragraph{Scenarios.}
-Thirty-two scenarios are simulated. They explore the sensitivity to:
-\begin{itemize}
-  \item wind speed (strong, weak) and stability class (B, D, E);
-  \item fleet composition (22\% vs 30\% diesel);
-  \item time of day (background concentration: morning, midday, evening);
-  \item lateral distance between the cyclist and the vehicles (0.5 to 5\,m);
-  \item wind direction (10 azimuths);
-  \item number of lanes (2 vs 4) and daily traffic (15\,000 vs 35\,000\,veh\,day$^{-1}$);
-  \item wake filter threshold ($D_{\min} = 1$, 3, 25\,m);
-  \item numerical convergence (time step from 0.4\,s to 0.025\,s).
-\end{itemize}
-The detailed parameter values and the sources are given in
-Section~\ref{approach-used}.
+Thirty-two scenarios are simulated. They explore the sensitivity to wind
+speed, wind direction, stability class, fleet composition, time of day,
+lateral distance, number of lanes, wake filter threshold, and numerical
+convergence. The detailed parameter values and the sources are given in
+Section~\ref{approach-used} (see in particular the Sensitivity analysis
+subsection).
 
 \section{Approach used}\label{approach-used}
 
@@ -134,19 +109,6 @@ $V_y < 0$ and a lateral drift $V_x > 0$.
 
 \subsection{Gaussian puff concentration}
 
-The total concentration at the cyclist is
-\begin{equation}
-C_{\text{cyclist}}(t)
-=
-C_{\text{bg}}
-+
-\sum_{k\,:\,t_k \le t}
-C_{p_k}(t),
-\label{eq:total}
-\end{equation}
-with $C_{\text{bg}}$ the background concentration
-(20\,\textmu g\,m$^{-3}$ in Lausanne, \cite{vaud2025no2}).
-
 The NO$_2$ concentration [mg\,m$^{-3}$] at the receptor
 $(x_r, y_r, z_r)$ due to a single puff $p$ is \cite{jia2025gaussian,
 scire2000calpuff, zannetti1990air}:
@@ -177,6 +139,20 @@ scire2000calpuff}), $\sigma_z$ is the vertical dispersion [m], and $H_M$
 is the mixing height [m] \cite{collaud2014boundary}. The three vertical
 terms correspond to the direct plume, the ground reflection, and the
 mixing-height reflection \cite{scire2000calpuff}.
+
+The total concentration at the cyclist is then the sum of the contributions
+of all active puffs, plus the background concentration:
+\begin{equation}
+C_{\text{cyclist}}(t)
+=
+C_{\text{bg}}
++
+\sum_{k\,:\,t_k \le t}
+C_{p_k}(t),
+\label{eq:total}
+\end{equation}
+with $C_{\text{bg}}$ the background concentration
+(20\,\textmu g\,m$^{-3}$ in Lausanne, \cite{vaud2025no2}).
 
 \subsection{Puff kinematics and wake filter}
 
@@ -350,6 +326,47 @@ Rest ventilation & $Q_{\text{rest}}$ & 4.3\,L\,min$^{-1}$ & \cite{epa2011efh} \\
 \hline
 \end{tabular}
 \end{table}
+
+\subsection{Inhaled dose (MATLAB post-processing)}
+
+The inhaled mass of NO$_2$ over the 1-hour session is computed from the
+concentration time series produced by the C simulation. The continuous
+inhaled dose is
+\begin{equation}
+M_{\text{inh}}
+=
+\int_0^T
+\left[ C_{\text{bg}} + C_{\text{traffic}}(t) \right] Q(t)\,\mathrm{d}t,
+\label{eq:dose}
+\end{equation}
+where $T = 3600$\,s is the session duration, $C_{\text{bg}}$ is the
+background concentration, $C_{\text{traffic}}(t)$ is the traffic
+contribution at the cyclist's position, and $Q(t)$ is the breathing rate
+[m$^3$\,s$^{-1}$]. This formulation follows \cite{mortazavi_moghaddam_cyclists_2023}.
+
+In the MATLAB code (\texttt{calculate\_dose.m}), the integral is evaluated
+with the trapezoidal rule:
+\begin{equation}
+M_{\text{inh}}
+\approx
+\sum_{n=1}^{N_t}
+\frac{C(t_n)\,Q(t_n) + C(t_{n+1})\,Q(t_{n+1})}{2}
+\,\Delta t_n,
+\label{eq:trapz}
+\end{equation}
+where $N_t$ is the number of time steps and $\Delta t_n = t_{n+1} - t_n$.
+The trapezoidal rule is second-order accurate for piecewise-linear
+$C(t)$ and is valid for non-uniform time steps, which is the case here
+because the C simulation uses a constant $\Delta t$ but the MATLAB
+post-processing can resample the data.
+
+The breathing rate is taken as a constant representative value:
+$Q_b = 29.1$\,L\,min$^{-1}$ for the cyclist \cite{zuurbier2009minute}
+and $Q_{\text{rest}} = 4.3$\,L\,min$^{-1}$ for a person at rest
+\cite{epa2011efh}. The inhaled mass is in \textmu g:
+$[$\textmu g\,m$^{-3}] \times [m^3\,s^{-1}] \times [s] = [$\textmu g].
+No deposition or absorption fraction is applied: 100\,\% of the inhaled
+NO$_2$ is counted.
 
 \subsection{Sensitivity analysis}
 
@@ -531,9 +548,6 @@ exposure than in the reference.}
 \bibliography{references}
 
 
-List all references cited in the report in a consistent format. Every
-reference should have a citation in the text, and every citation in the
-text should have a corresponding reference.
 
 
 \end{document}
