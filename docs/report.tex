@@ -464,9 +464,15 @@ Due to the inherent uncertainty of our model, the distance to the road, when suf
 
 
 \subsection{Inhaled dose}
-Our simulation could be used to play with further scenarios (eg. electric fleet, different types of vehicle, etc...) but now we now focus on an even more valuable question : are such concentrations simulated during a cycling effort dangerous for our health ? And how are these concentrations relative to that inhaled at rest ? 
-According to our model, and in our baseline scenario, a cyclist inhales 35 µg of NO₂ during a 60-minute exercise session, compared with 5 µg for a person at rest, thas is a difference of a factor of 7. That 
-For reference,  
+Our simulation could be used to play with further scenarios (eg. electric fleet, different types of vehicle, etc...) but we now focus on an even more valuable question that could be asked : are such concentrations simulated during a cycling effort dangerous for our health ? And how are these concentrations relative to that inhaled at rest ? 
+According to our model, and in our baseline scenario, a cyclist inhales 35 µg of NO₂ during a 60-minute exercise session, compared with 5 µg for a person at rest, that is a difference of a factor of 7. 
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{}
+  \caption{Influence of the lateral distance between cyclist and nearest car lane on the NO₂ concentration}
+  \label{fig:lateral distance}
+\end{figure}
+For reference, 
 Search inhaled concentration figures !!!
 
 Cyclist:
@@ -489,7 +495,8 @@ annual mean : 10 µg/m3
 Analysing the values we reached, we clearly see that our model underestimates the real traffic contribution. This could mainly be caused by two things: the physical model or the numerical model. To rule out one type of error in the second model, we performed a convergence test as described in \cite{ramaswami_integrated_2005}(p.210). This test tries to check whether the selected time step is correct. The principle is to start with a conservatively large time step and record the results. Then it halves the step one after the other and compare. If the first step was too large, the results should differ at first. The differences between successive runs should shrink until further refinement no longer changes the results. At that point a sufficiently small step has been found, and accurate integration has "most likely" been achieved. This test confirmed that our choice of $\Delta t$ = 0.1 s for the time step was correct. The relative change in the inhaled dose decreased monotonically from 1.05\% to 0.29\%  with no sign of round-off effects, demonstrating convergence. $\Delta t$ = 0.1 s was therefore retained as a compromise between accuracy (≈ 1\% on the dose) and computation time." (see Figure~\ref{fig:convergence_test} and Table ~\ref{tab:time_step_convergence})
 
 \section{Conclusion and outlook}\label{conclusion-and-outlook}
-
+Almost all parameters are constant over time !
+Almost everything comes from the background !
 Warning : During passing maneuvers, the vehicle's speed readings have an estimation error of 2–3 times the actual value !!! (Source : \cite{carpentieri_wind_2012}
 
 
