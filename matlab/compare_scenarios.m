@@ -108,7 +108,8 @@ for i = 1:n
     if ~isempty(dd), d_same(i) = min(dd); end
 
     wind_from(i) = mod(atan2d(-q.WIND_X, -q.WIND_Y), 360);
-    only_wind(i) = ~isempty(changed) && all(ismember(changed, {'WIND_X', 'WIND_Y'}));
+    core = setdiff(changed, {'AGE_MAX', 'HALF_WINDOW'});   % numerical settings
+    only_wind(i) = ~isempty(core) && all(ismember(core, {'WIND_X', 'WIND_Y'}));
 end
 
 iref = find(name_id == ref_name, 1);
@@ -368,17 +369,18 @@ end
 % Fig 7 needs scenarios that differ from the reference ONLY by the wind direction.
 % The wind speed sweep also changes only WIND_X/WIND_Y (same angle, other speed),
 % so it is excluded by requiring the reference wind speed (1 % tolerance).
-m_wd = only_wind | ((1:n)' == iref);
+V = cellfun(@(q) q.V_WIND, eff);
+m_wd = (only_wind & abs(V - V(iref)) <= 0.01 * V(iref)) | ((1:n)' == iref);
 if sum(m_wd) >= 4
     [th, o] = sort(wind_from(m_wd));
     Cw = C_mean(m_wd);  Cw = Cw(o);
     f7 = figure('Name', 'Wind direction', 'Color', 'w');
-    polarplot(deg2rad(th), Cw, '-o', 'LineWidth', 1.8);
+    polarplot(deg2rad([th; th(1)]), [Cw; Cw(1)], '-o', 'LineWidth', 1.8);
     pax = gca;
     pax.ThetaZeroLocation = 'top';
     pax.ThetaDir = 'clockwise';
     pax.FontSize = 12;
-    title('Mean traffic concentration vs wind direction (direction the wind comes FROM)');
+    
     fig_list(end+1, :) = {f7, 'fig_07_wind_direction'};
 else
     fprintf('(Fig 07 skipped: fewer than 4 scenarios that change only the wind direction.)\n');
