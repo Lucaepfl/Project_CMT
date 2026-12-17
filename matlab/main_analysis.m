@@ -90,3 +90,19 @@ else
 end
 
 fprintf('\nAnalysis completed successfully.\n');
+
+%% 6. BAR PLOT: CYCLIST VS PERSON AT REST
+
+doses = [M_total_cyclist, M_total_rest];    % [ug]
+
+figure;
+bar(doses);
+set(gca, 'XTickLabel', {'Cyclist', 'Person at rest'});
+ylabel('Inhaled NO_2 dose [\mug]');
+title(sprintf('NO_2 inhaled over %.0f min', time(end)/60));
+grid on;
+
+if export_figs
+    saveas(gcf, fullfile(script_dir, '..', 'docs', 'figures', ...
+        sprintf('dose_comparison_%02d.png', scenario_id)));
+end
