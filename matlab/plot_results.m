@@ -16,7 +16,7 @@ function plot_results(time, C_background, C_traffic, C_total, tag)
     %            tag          : (optional) scenario name. If given, the figures
     %                           are saved and closed; otherwise they stay open.
     %  Output  : figures; with tag: docs/figures/<tag>_total_no2.png and
-    %            docs/figures/<tag>_traffic_no2.png
+    %            docs/figures/<tag>_traffic_no2.pngn and the same figures in results/figures/
     %  Requires: MATLAB R2017b+ (movmean), save_figure.m
     %  Units   : concentrations [ug/m^3], times [s] (plotted in min)
     %  AI use  : export added with Claude (Anthropic); reviewed by the team.
@@ -25,7 +25,7 @@ function plot_results(time, C_background, C_traffic, C_total, tag)
     fig_dpi    = 300;
     script_dir = fileparts(mfilename('fullpath'));
     fig_dir    = fullfile(fileparts(script_dir), 'docs', 'figures');
-
+    results_fig_dir = fullfile(fileparts(script_dir), 'results', 'figures');   % Project_CMT/results
     %% 1. Calculate moving averages
 
     % One-minute moving average
@@ -39,8 +39,6 @@ function plot_results(time, C_background, C_traffic, C_total, tag)
     %% GRAPH 1: TOTAL NO2 CONCENTRATION
 
     f1 = figure('Name', 'Total NO2 concentration', ...
-           'Color', 'w');
-    f2 = figure('Name', 'Traffic NO2 contribution', ...
            'Color', 'w');
 
     plot(time/60, C_total, ...
@@ -76,8 +74,8 @@ function plot_results(time, C_background, C_traffic, C_total, tag)
 
     %% GRAPH 2: TRAFFIC CONTRIBUTION
 
-    figure('Name', 'Traffic NO2 contribution', ...
-           'Color', 'w');
+    f2 = figure('Name', 'Traffic NO2 contribution', ...
+        'Color', 'w');
 
     plot(time/60, C_traffic, ...
         'Color', [0.65 0.78 0.95], ...
@@ -105,11 +103,14 @@ function plot_results(time, C_background, C_traffic, C_total, tag)
     set(gca, 'FontSize', 12);
 
     hold off;
-    %% EXPORT (only if a tag is given)
+%% EXPORT (only if a tag is given)
     if nargin >= 5 && strlength(string(tag)) > 0
-        if ~isfolder(fig_dir), mkdir(fig_dir); end
-        save_figure(f1, fullfile(fig_dir, sprintf('%s_total_no2',   tag)), fig_dpi);
-        save_figure(f2, fullfile(fig_dir, sprintf('%s_traffic_no2', tag)), fig_dpi);
-        close([f1 f2]);   % avoids piling up 2 figures per scenario
+        out_dirs = {fig_dir, results_fig_dir};
+        for k = 1:numel(out_dirs)
+            if ~isfolder(out_dirs{k}), mkdir(out_dirs{k}); end
+            save_figure(f1, fullfile(out_dirs{k}, sprintf('%s_total_no2',   tag)), fig_dpi);
+            save_figure(f2, fullfile(out_dirs{k}, sprintf('%s_traffic_no2', tag)), fig_dpi);
+        end
+        close([f1 f2]);   % close only after saving to both folders
     end
 end

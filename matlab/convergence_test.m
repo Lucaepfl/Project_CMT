@@ -69,6 +69,10 @@ xlabel('\Delta t_{sim} [s]'); ylabel('relative change vs previous step');
 legend('M_{traffic}', 'C_{max}', 'Location', 'best');
 
 if export_figs
-    if ~isfolder(fig_dir), mkdir(fig_dir); end
-    save_figure(f, fullfile(fig_dir, 'fig_convergence_dt'), fig_dpi);
+    results_fig_dir = fullfile(fileparts(script_dir), 'results', 'figures');
+    out_dirs = {fig_dir, results_fig_dir};
+    for k = 1:numel(out_dirs)
+        if ~isfolder(out_dirs{k}), mkdir(out_dirs{k}); end
+        save_figure(f, fullfile(out_dirs{k}, 'fig_convergence_dt'), fig_dpi);
+    end
 end

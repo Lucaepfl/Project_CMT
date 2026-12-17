@@ -45,6 +45,7 @@ script_dir   = fileparts(mfilename('fullpath'));
 project_root = fileparts(script_dir);
 results_dir  = fullfile(script_dir, 'Results');
 fig_dir      = fullfile(project_root, 'docs', 'figures');
+results_fig_dir = fullfile(project_root, 'results', 'figures');
 
 %% 1. FIND THE SIMULATION FILES
 
@@ -400,13 +401,15 @@ fig_list(end+1, :) = {f8, 'fig_08_dose_per_km'};
 %% 7. EXPORT THE FIGURES
 
 if export_figs
-    if ~isfolder(fig_dir), mkdir(fig_dir); end
-    for k = 1:size(fig_list, 1)
-        save_figure(fig_list{k, 1}, fullfile(fig_dir, fig_list{k, 2}), fig_dpi);
+    out_dirs = {fig_dir, results_fig_dir};
+    for d = 1:numel(out_dirs)
+        if ~isfolder(out_dirs{d}), mkdir(out_dirs{d}); end
+        for k = 1:size(fig_list, 1)
+            save_figure(fig_list{k, 1}, fullfile(out_dirs{d}, fig_list{k, 2}), fig_dpi);
+        end
+        fprintf('\n%d figures saved in %s\n', size(fig_list, 1), out_dirs{d});
     end
-    fprintf('\n%d figures saved in %s\n', size(fig_list, 1), fig_dir);
 end
-
 %% ============================================================
 %  LOCAL FUNCTIONS
 % ============================================================

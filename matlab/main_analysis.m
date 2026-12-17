@@ -12,7 +12,7 @@
 %  Input   : Results/scenario_XX.csv (time_s, C_background, C_traffic,
 %            C_total), parameters.m, calculate_dose.m
 %  Output  : doses printed in the command window, figures (saved in
-%            docs/figures/ if export_figs = true)
+%            docs/figures/ if export_figs = true, and also save in results/figures))
 %  Requires: MATLAB R2017b+, plot_results.m, save_figure.m
 %  Units   : concentrations [ug/m^3], doses [ug], times [s]
 %  Naming  : C = concentration, M = inhaled mass (dose), Q = breathing rate
@@ -24,7 +24,7 @@ clear; clc; close all;
 %% 0. SETTINGS (edit here)
 
 scenario_id = 0;         % scenario to analyse (0 to number of scenarios - 1)
-export_figs = true;      % save figures to docs/figures/ (via plot_results.m)
+export_figs = true;      % save figures to docs/figures/ and Results/figures (via plot_results.m)
 
 script_dir  = fileparts(mfilename('fullpath'));
 results_dir = fullfile(script_dir, 'Results');
@@ -95,7 +95,7 @@ fprintf('\nAnalysis completed successfully.\n');
 
 doses = [M_total_cyclist, M_total_rest];    % [ug]
 
-figure;
+f_dose = figure('Color', 'w');
 bar(doses);
 set(gca, 'XTickLabel', {'Cyclist', 'Person at rest'});
 ylabel('Inhaled NO_2 dose [\mug]');
@@ -103,6 +103,12 @@ title(sprintf('NO_2 inhaled over %.0f min', time(end)/60));
 grid on;
 
 if export_figs
-    saveas(gcf, fullfile(script_dir, '..', 'docs', 'figures', ...
-        sprintf('dose_comparison_%02d.png', scenario_id)));
+    root_dir = fileparts(script_dir);                     % Project_CMT
+    out_dirs = {fullfile(root_dir, 'docs', 'figures'), ...
+                fullfile(root_dir, 'results', 'figures')};   % Project_CMT/results/figures
+    for k = 1:numel(out_dirs)
+        if ~isfolder(out_dirs{k}), mkdir(out_dirs{k}); end
+        save_figure(f_dose, fullfile(out_dirs{k}, ...
+            sprintf('dose_comparison_%02d', scenario_id)), 300);
+    end
 end
