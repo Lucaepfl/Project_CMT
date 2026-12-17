@@ -22,12 +22,11 @@ echo " 2. Running make run-all"
 echo "=========================================="
 make run-all
 
-echo ""
 echo "=========================================="
 echo " 3. Checking CSV files"
 echo "=========================================="
-ls matlab/Results/scenario_*.csv | wc -l
-echo "CSV files generated in matlab/Results/"
+ls results/simulation_output/scenario_*.csv | wc -l
+echo "CSV files generated in results/simulation_output/"
 
 echo ""
 echo "=========================================="

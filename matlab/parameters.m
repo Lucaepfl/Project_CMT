@@ -33,11 +33,13 @@ function p = parameters()
     % Traffic drives on the right: the lane of the same direction is on the left of the cyclist
     % (west, x < 0) and the oncoming lane is further left.
 
-    % Lateral position of lane 1 relative to the cyclist axis (x = 0) [m]: distance from the cyclist axis to the side of the
-    % vehicle facing the cyclist. Assumption (design parameter), varied from 0.5 to 5 m in scenarios 08-13.
+    % Lateral position of the emission point (tailpipe) of lane 1 relative to the
+    % cyclist axis (x = 0) [m]. Assumption (design parameter).
     p.X_CAR_SAME_DIR = -1.0;
-    p.X_CAR_OPPOSITE = -5.0;            % Lane 2 (oncoming): 5 m to the left of the cyclist [m] 
     
+    % Lane 2 (oncoming): emission point (tailpipe) at 5 m to the left of the cyclist [m]
+    p.X_CAR_OPPOSITE = -5.0;
+
     % Tailpipe emission height above ground [m].
     % Source: Jonasson & Storeheier (2001), Nord 2000, SP Report 2001:10, Sec. 2.1 (p. 11): the exhaust of all
     %   passenger cars (and ~90 % of heavy vehicles) is at the bottom of the vehicle, at the rear for cars,
@@ -134,9 +136,14 @@ function p = parameters()
     p.DT_EMISSION = 0.2;                % [s]
 
     % Maximum puff lifetime [s]. Puffs older than this are removed.
-    % Jia et al. (2025) use a default puff_duration of 1200 s; we use 120 s
-    % because the cyclist moves away from the puff, so older puffs contribute
-    % negligibly to the concentration at his position.
+    % Sources:
+    %   - Jia et al. (2025), Scientific Reports 15:18710, "Gaussian puff algorithm" (p. 8):
+    %     puffs are discarded once an early-stop criterion based on lifetime or distance from
+    %     the area of interest is met.
+    %   - Ward et al. (2026), R package 'puff' v0.1.1, manual, simulate_sensor_mode (p. 15):
+    %     default puff_duration = 1200 s (puffs beyond this age are removed).
+    % Our choice: 120 s, because the cyclist moves away from the puff, so older puffs
+    % contribute negligibly to the concentration at his position.
     p.AGE_MAX = 120.0;                  % [s]
 
     % Half-width of the spatial window around the cyclist [m].
@@ -145,25 +152,23 @@ function p = parameters()
     % diluted to contribute significantly.
     %
     % Justification: the window is a trade-off between accuracy and cost.
-    %   - A puff emitted by a vehicle at distance D downwind reaches the cyclist
-    %     after a time t ~ D / (V_CAR - V_CYCLIST) (for the same-direction lane).
-    %     At that age, the puff has grown (sigma_y ~ a_y * (V_WIND * t)^b_y).
-    %   - For D = 250 m and V_CAR - V_CYCLIST = 7.5 m/s, t ~ 33 s. At that age,
-    %     the puff is already very diluted (sigma_y ~ 9 m) and its contribution
-    %     is negligible compared to nearby puffs.
+    %   - A puff emitted by a vehicle at distance D ahead stays in the air (it moves
+    %     with the wind only); the cyclist reaches it after t ~ D / (V_CYCLIST - WIND_Y)
+    %     = D / 8.1 m/s.
+    %   - For D = 250 m, t ~ 31 s. At that age sigma_y ~ a_y * (V_WIND * t)^b_y ~ 8 m,
+    %     and its contribution is negligible compared to nearby puffs.   
     %   - Vehicles farther than 250 m are therefore not expected to contribute
     %     significantly to the concentration at the cyclist's position.
     %   - The window is enlarged to 1000 m for the wind-along-road scenarios
     %     (IDs 14 and 21) where the plume stays on the road axis.
     %
     % Sources:
-    %   - Jia et al. (2025), Scientific Reports 15:18710, "Investigation of simulation
-    %     parameters" (pp. 9-10): the thresholding of puffs with a negligible
-    %     concentration or outside the domain is an optimization to reduce
-    %     computational cost.
+    %   - Jia et al. (2025), Scientific Reports 15:18710, Methods, Eqs. 4-8 (p. 8):
+    %     dynamic spatiotemporal thresholding discards puffs outside the domain of
+    %     interest or with negligible contribution to reduce computational cost.
     %   - Ward et al. (2026), R package 'puff' v0.1.1, manual, simulate_sensor_mode
-    %     (p. 15): puff_duration and puff_dt control the lifetime and emission
-    %     interval; puffs with negligible contribution are discarded.
+    %     (p. 15): puff_duration defines the maximum lifetime after which puffs are
+    %     removed.
     p.HALF_WINDOW = 250.0;              % [m]
 
     % Initial puff size (effective, not the physical tailpipe diameter) [m].

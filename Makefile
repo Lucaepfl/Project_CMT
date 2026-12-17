@@ -20,15 +20,15 @@ clean:
 
 clean-all:
 	rm -rf bin
-	rm -f matlab/Results/scenario_*.csv
+	rm -f results/simulation_output/scenario_*.csv
 
-# Run all scenarios (00 to 31)
 run-all: clean-all
+	@mkdir -p results/simulation_output
 	@for i in $$(seq 0 31); do \
 		echo "=== Scenario $$i ==="; \
 		make SCENARIO=$$i; \
 		./bin/simulation_$$(printf "%02d" $$i); \
 	done
-	@echo "All scenarios completed. CSV files are in matlab/Results/."
-
+	@echo "All scenarios completed. CSV files are in results/simulation_output/."
+	
 .PHONY: all clean clean-all run-all

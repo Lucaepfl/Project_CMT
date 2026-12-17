@@ -53,7 +53,7 @@ int main() {
 
     // Output file setup (one CSV per scenario)
     char filename[256];
-    snprintf(filename, sizeof(filename), "matlab/Results/scenario_%02d.csv", SCENARIO_ID);
+    snprintf(filename, sizeof(filename), "results/simulation_output/scenario_%02d.csv", SCENARIO_ID);    
     FILE *f = fopen(filename, "w");
     if (f == NULL) {
         printf("Error opening file %s\n", filename);
