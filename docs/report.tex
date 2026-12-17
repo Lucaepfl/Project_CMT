@@ -7,6 +7,10 @@
 \usepackage{float}
 \usepackage{array}
 \usepackage{caption}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{pdflscape}
+\usepackage{array}
 \captionsetup[table]{justification=centering}
 \graphicspath{{figures/}}
 \begin{document}
@@ -329,10 +333,17 @@ reasonable - and how do you determine this?
 
 \subsection{What do the different scenarios show}
 In this part, we will describe what affects the most our simulation. We remind our leading question : what are the most important parameters that affect NO\(_2\) inhalation for a cyclist ? 
-\subsubsection{Is our standard scenario meaningful ?}
-To proceed further investigation, we first have to asses if the overall order of magnitude is relevant. To do this we will look at our standard scenario (scenario$_$00), which is used to compare all the other scenarios in the sensibility analysis. This scenario took conditions that are representative of "normal" conditions in the city of Lausanne (see approach used for more details).
+\subsubsection{Is our reference scenario meaningful ?}
+To proceed further investigation, we first have to asses if the overall order of magnitude is relevant. To do this we will look at our standard scenario (scenario$_$00), which is used to compare all the other scenarios in the sensibility analysis. This scenario took conditions that are representative of realistic conditions in the city of Lausanne (wind from the NNW at 3.33 m/s, neutral stability, 15,000 vehicles per day on two lanes, cyclist 1 m from the nearest lane). 
 
-Considering Figure 3, we 
+On Figure~\ref{fig:time_serie}, showing NO₂ concentration over time, we immediately notice that traffic is a small part of the cyclist's inhaled NO₂. In the reference scenario the traffic contribution averages 0.22 µg/m³ against a background of 20 µg/m³. Over one hour this gives 0.38 µg inhaled from traffic out of 35.3 µg in total, which is 1.07\%. Across all realistic scenarios the traffic share stays between about 0.02\% and 3\%. Fig 8 shows this clearly: the orange traffic slice is barely visible on every bar.
+
+Exposure is intermittent. The instantaneous concentration is below 0.1 µg/m³ for much of the time, with short peaks when a car passes, and its 95th percentile is 0.65 µg/m³, three times the mean. Once averaged over one minute the signal is nearly constant, between about 0.21 and 0.24 µg/m³. The regular oscillation in the one-minute average is not physical. It results from the cars being evenly spaced in the model, so that one overtakes the cyclist about every 19 s (Section 4).
+
+The complete summary of traffic-related NO$_2$ exposure
+for all simulation scenarios is provided in Appendix
+Table~\ref{tab:traffic-summary}.
+
 \cite{wayson2000predicting}
 
 
@@ -346,6 +357,16 @@ La Figure~\ref{fig:time_series} compare la dose inhalée pour les scénarios 00 
   \caption{Traffic contribution to the NO₂ concentration at the cyclist (60-s moving average) during a 1-h ride, for the reference wind (scenario 00, from NNW), a wind blowing toward N along the road (scenario 14) and a wind blowing toward W, with the cyclist upwind of the road (scenario 23). Background (20 µg/m³) not included. The initial rise in scenario 14 is the model spin-up (maximum puff age 480 s); the periodic ripples result from the regular spacing of vehicles.}
   \label{fig:time_serie}
 \end{figure}
+
+\subsubsection{Sensitivity analysis}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{docs/figures/fig_02_tornado.png}
+  \caption{Traffic contribution to the NO₂ concentration at the cyclist (60-s moving average) during a 1-h ride, for the reference wind (scenario 00, from NNW), a wind blowing toward N along the road (scenario 14) and a wind blowing toward W, with the cyclist upwind of the road (scenario 23). Background (20 µg/m³) not included. The initial rise in scenario 14 is the model spin-up (maximum puff age 480 s); the periodic ripples result from the regular spacing of vehicles.}
+  \label{fig:tornado}
+\end{figure}
+\subsubsubsection{Wind }
 
 Here as reference the imission limit values set by Swiss law \cite{OAPC1985}:
 annual mean : 30 µg/m3
@@ -373,6 +394,97 @@ Describe contributions of each student on the team to the project in
 terms of writing of code and report, or project management.
 \appendix
 \section{Additional Figures from appendix}
+
+\begin{landscape}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\begin{longtable}{llrrrrrr}
+
+\caption[Summary of traffic-related NO$_2$ exposure across all scenarios]{%
+Summary of traffic-related NO$_2$ exposure of the cyclist across all simulation
+scenarios. All quantities except the traffic share exclude the background
+concentration.
+\textbf{Family}: group of the parameter(s) varied relative to the reference
+(\texttt{scenario\_00}).
+\textbf{Traffic mean}: time-averaged concentration over the simulation.
+\textbf{Traffic P95}: 95th percentile of the concentration time series, i.e.\
+the value exceeded during only 5\,\% of the simulated time.
+\textbf{Traffic max 1~min}: highest concentration averaged over 1~min.
+\textbf{Traffic dose}: mass of traffic-related NO$_2$ inhaled by the cyclist
+over the simulation.
+\textbf{Traffic share}: contribution of traffic to the mean total
+(traffic + background) concentration.
+\textbf{Mean change}: relative deviation of the traffic mean from that of the
+reference scenario,
+$100\,(\bar{C}_{s}-\bar{C}_{00})/\bar{C}_{00}$; positive values indicate higher
+exposure than in the reference.}
+\label{tab:traffic-summary} \\
+
+\toprule
+\textbf{Scenario} &
+\textbf{Family} &
+\shortstack{\textbf{Traffic mean}\\(\textmu g/m$^3$)} &
+\shortstack{\textbf{Traffic P95}\\(\textmu g/m$^3$)} &
+\shortstack{\textbf{Traffic max}\\1 min (\textmu g/m$^3$)} &
+\shortstack{\textbf{Traffic dose}\\(\textmu g)} &
+\shortstack{\textbf{Traffic share}\\(\%)} &
+\shortstack{\textbf{Mean change}\\(\%)} \\
+\midrule
+\endfirsthead
+
+\multicolumn{8}{c}{\textit{Table \thetable{} continued}} \\
+\toprule
+\textbf{Scenario} &
+\textbf{Family} &
+\shortstack{\textbf{Traffic mean}\\(\textmu g/m$^3$)} &
+\shortstack{\textbf{Traffic P95}\\(\textmu g/m$^3$)} &
+\shortstack{\textbf{Traffic max}\\1 min (\textmu g/m$^3$)} &
+\shortstack{\textbf{Traffic dose}\\(\textmu g)} &
+\shortstack{\textbf{Traffic share}\\(\%)} &
+\shortstack{\textbf{Mean change}\\(\%)} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{8}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+\texttt{scenario\_00} & Reference & 0.21657 & 0.65397 & 0.24036 & 0.37813 & 1.0713 & 0 \\
+\texttt{scenario\_01} & Wind / stability & 0.14006 & 0.51026 & 0.15506 & 0.24455 & 0.69544 & -35.328 \\
+\texttt{scenario\_02} & Wind / stability & 0.10654 & 0.52477 & 0.12351 & 0.18603 & 0.5299 & -50.804 \\
+\texttt{scenario\_03} & Wind / stability & 0.51683 & 0.96456 & 0.57767 & 0.90239 & 2.5191 & 138.64 \\
+\texttt{scenario\_04} & Fleet & 0.2632 & 0.79477 & 0.29211 & 0.45954 & 1.2989 & 21.529 \\
+\texttt{scenario\_05} & Background & 0.21657 & 0.65397 & 0.24036 & 0.37813 & 0.89431 & 0 \\
+\texttt{scenario\_06} & Background & 0.21657 & 0.65397 & 0.24036 & 0.37813 & 0.85885 & 0 \\
+\texttt{scenario\_07} & Background & 0.21657 & 0.65397 & 0.24036 & 0.37813 & 1.5234 & 0 \\
+\texttt{scenario\_08} & Lateral distance & 0.2012 & 0.59883 & 0.22246 & 0.35129 & 0.99598 & -7.098 \\
+\texttt{scenario\_09} & Lateral distance & 0.20953 & 0.62557 & 0.23231 & 0.36585 & 1.0368 & -3.2498 \\
+\texttt{scenario\_10} & Lateral distance & 0.22581 & 0.66311 & 0.25308 & 0.39427 & 1.1165 & 4.2665 \\
+\texttt{scenario\_11} & Lateral distance & 0.22853 & 0.62152 & 0.25757 & 0.39901 & 1.1297 & 5.5217 \\
+\texttt{scenario\_12} & Lateral distance & 0.22083 & 0.55084 & 0.24862 & 0.38557 & 1.0921 & 1.9676 \\
+\texttt{scenario\_13} & Lateral distance & 0.19442 & 0.4346 & 0.20817 & 0.33945 & 0.96273 & -10.23 \\
+\texttt{scenario\_14} & Combined & 0.62023 & 1.0105 & 0.66738 & 1.0829 & 3.0079 & 186.38 \\
+\texttt{scenario\_15} & Wind / stability & 0.20602 & 0.83265 & 0.23461 & 0.35971 & 1.0196 & -4.8734 \\
+\texttt{scenario\_16} & Wind / stability & 0.11692 & 0.54252 & 0.13603 & 0.20415 & 0.58122 & -46.012 \\
+\texttt{scenario\_17} & Wind / stability & 0.088175 & 0.49749 & 0.10215 & 0.15395 & 0.43894 & -59.286 \\
+\texttt{scenario\_18} & Wind / stability & 0.080789 & 0.51608 & 0.093077 & 0.14106 & 0.40232 & -62.696 \\
+\texttt{scenario\_19} & Wind / stability & 0.088169 & 0.5493 & 0.10182 & 0.15394 & 0.43891 & -59.289 \\
+\texttt{scenario\_20} & Wind / stability & 0.12217 & 0.58921 & 0.14031 & 0.21331 & 0.60714 & -43.589 \\
+\texttt{scenario\_21} & Combined & 0.55311 & 0.75875 & 0.58195 & 0.96573 & 2.6911 & 155.39 \\
+\texttt{scenario\_22} & Wind / stability & 0.024878 & 0.18539 & 0.032578 & 0.043437 & 0.12424 & -88.513 \\
+\texttt{scenario\_23} & Wind / stability & 0.003488 & 0.018048 & 0.0048597 & 0.00609 & 0.017437 & -98.389 \\
+\texttt{scenario\_24} & Traffic / road & 0.48782 & 1.1221 & 0.51582 & 0.85174 & 2.381 & 125.25 \\
+\texttt{scenario\_25} & Other & 0.22098 & 0.67028 & 0.24602 & 0.38582 & 1.0928 & 2.0334 \\
+\texttt{scenario\_26} & Other & 0.12999 & 0.47506 & 0.14478 & 0.22695 & 0.64573 & -39.981 \\
+
+\end{longtable}
+\end{landscape}
+
 \section{References}\label{references}
 
 \bibliographystyle{plain}
