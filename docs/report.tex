@@ -486,7 +486,7 @@ annual mean : 10 µg/m3
 24h mean : 25 µg/m3
 
 \subsection{Convergence test}
-Analysing the values we reached, we clearly see that our model underestimates the real traffic contribution. This could mainly be caused by two things: the physical model or the numerical model. To rule out one type of error in the second model, we performed a convergence test as described in \cite{ramaswami_integrated_2005}(p.210). This test tries to check whether the selected time step is correct. The principle is to start with a conservatively large time step and record the results. Then it halves the step one after the other and compare. If the first step was too large, the results should differ at first. The differences between successive runs should shrink until further refinement no longer changes the results. At that point a sufficiently small step has been found, and accurate integration has "most likely" been achieved. This test confirmed that our choice of Δt = 0.1 s for the time step was correct. The relative change in the inhaled dose decreased monotonically from 1.05\% to 0.29\%  with no sign of round-off effects, demonstrating convergence. Δt = 0.1 s was therefore retained as a compromise between accuracy (≈ 1\% on the dose) and computation time." (see Figure~\ref{fig:convergence_test} and Table ~\ref{tab:time_step_convergence})
+Analysing the values we reached, we clearly see that our model underestimates the real traffic contribution. This could mainly be caused by two things: the physical model or the numerical model. To rule out one type of error in the second model, we performed a convergence test as described in \cite{ramaswami_integrated_2005}(p.210). This test tries to check whether the selected time step is correct. The principle is to start with a conservatively large time step and record the results. Then it halves the step one after the other and compare. If the first step was too large, the results should differ at first. The differences between successive runs should shrink until further refinement no longer changes the results. At that point a sufficiently small step has been found, and accurate integration has "most likely" been achieved. This test confirmed that our choice of $\Delta t$ = 0.1 s for the time step was correct. The relative change in the inhaled dose decreased monotonically from 1.05\% to 0.29\%  with no sign of round-off effects, demonstrating convergence. $\Delta t$ = 0.1 s was therefore retained as a compromise between accuracy (≈ 1\% on the dose) and computation time." (see Figure~\ref{fig:convergence_test} and Table ~\ref{tab:time_step_convergence})
 
 \section{Conclusion and outlook}\label{conclusion-and-outlook}
 
@@ -522,6 +522,12 @@ report.
 \appendix
 \section{Additional Figures and Tables from appendix}
 
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{docs/figures/fig_convergence_dt.png}
+  \caption{Results of our convergence test}
+  \label{fig:convergence_test}
+\end{figure}
 
 \begin{landscape}
 \small
@@ -581,13 +587,6 @@ exposure than in the reference.}
 
 \bottomrule
 \endlastfoot
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.8\textwidth]{docs/figures/fig_convergence_dt.png}
-  \caption{Results of our convergence test}
-  \label{fig:convergence_test}
-\end{figure}
 
 \texttt{scenario\_00} & Reference & 0.21657 & 0.65397 & 0.24036 & 0.37813 & 1.0713 & 0 \\
 \texttt{scenario\_01} & Wind / stability & 0.14006 & 0.51026 & 0.15506 & 0.24455 & 0.69544 & -35.328 \\
