@@ -21,6 +21,9 @@
  *   - NAEI (2026), "Primary NO2 Emission Factors for Road Vehicles",
  *     Base 2026 (v1.1, March 2026), UK National Atmospheric Emissions Inventory.
  *     Sheet 'By Euro': Euro 6 petrol F_NO2 = 0.043, Euro 6 diesel F_NO2 = 0.245.
+ * 
+ * AI use: docstring and inline source citations assisted by DeepSeek (DeepSeek-AI);
+ *      reviewed and validated by the authors.
  *
  * Inputs:
  *   dt_emission : Emission interval [s]

@@ -31,6 +31,9 @@
  *     which gives Spacing = Speed / Flow rate.
  *   - Jia et al. (2025), Scientific Reports 15:18710 (puff emission
  *     interval and tracking methods).
+ * 
+ * AI use: safety check on MAX_PUFFS (memory overflow) suggested by Claude
+ *      (Anthropic); reviewed and validated by the authors.
  *
  * Inputs:
  *   puffs       : Array of Puff structures to fill

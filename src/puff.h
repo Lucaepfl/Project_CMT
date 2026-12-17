@@ -36,6 +36,9 @@ typedef struct {
  *   - Scire et al. (1984), MESOPUFF II User's Guide.
  *   - Zannetti (1990), Air Pollution Modeling.
  *   - Tølløse & Sørensen (2024), GMD (DERMA model).
+ * 
+ * AI use: safety check on STAB (1-6) suggested by Claude (Anthropic);
+ *      reviewed and validated by the authors.
  *
  * Inputs:
  *   p         : The Puff structure (position, time, mass)

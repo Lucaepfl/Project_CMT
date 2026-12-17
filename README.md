@@ -1,4 +1,4 @@
-Cyclist exposure to NO₂: Gaussian puff simulation
+# Cyclist exposure to NO₂: Gaussian puff simulation
 
 ## Project Description
 
@@ -66,6 +66,7 @@ The recommended way to run the full pipeline is:
 ## Contributors
 
 Luca Izzo
+
 Timo Niggli
 
 ## Acknowledgments

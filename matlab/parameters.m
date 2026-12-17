@@ -2,6 +2,9 @@ function p = parameters()
 
     % =====================================================================
     % Parameters to run our simulation
+    % AI use: documentation and inline source citations assisted by DeepSeek (DeepSeek-AI);
+%         English polished with DeepL.
+%         All content reviewed and validated by the authors.
     % =====================================================================
 
     % --- General ---
