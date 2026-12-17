@@ -101,6 +101,10 @@ set(gca, 'XTickLabel', {'Cyclist', 'Person at rest'});
 ylabel('Inhaled NO_2 dose [\mug]');
 title(sprintf('NO_2 inhaled over %.0f min', time(end)/60));
 grid on;
+set(gcf, 'Units', 'centimeters', 'Position', [2 2 7 6]);   % about 0.42\textwidth
+set(findall(gcf, '-property', 'FontSize'), 'FontSize', 10);
+title('');   % the caption already describes the figure
+exportgraphics(gcf, 'docs/figures/dose_comparison_00.png', 'Resolution', 300);
 
 if export_figs
     saveas(gcf, fullfile(script_dir, '..', 'docs', 'figures', ...
