@@ -437,6 +437,8 @@ Figure ~\ref{fig:tornado} ranks the 23 remaining sensitivity scenarios by their 
 \subsubsection{Effect of wind}
 The weather parameter we have chosen is the wind. As it can be seen on Figure ~\ref{fig:tornado}, its direction and speed dominates the sensitivity analysis. There are major differences between extreme wind direction with −98\% (wind toward the west) and +186\% (wind along the road). While the contribution is minimal when the cyclist moves upwind of the road (wind toward the SSW/W or E), it rises as the wind turns toward the road axis until it becomes maximal when parallel to the road (wind toward N and S). Between the two extreme scenarios, the concentration ranges from 0.62 µg/m³(toward N) to 0.0035 µg/m³ (toward W). The intuitive reason is that the air stays longer above the road, when the wind is blowing parallel to the road so the exhaust of more vehicles accumulates before reaching the cyclist. Note that these two scenarios are counted as "Combined" due to the mix change of wind direction, but also of the window where the puffs are detected and their lasting time. Both values are multiplied by 4 compared to the reference scenarios, to take into account that the puffs stay longer near the cyclist because the wind pushes them in the same direction. 
 
+With regard to the wind speed, doubling it  (scenario 02, 6.5 m/s) roughly halves the contribution (0.11 µg/m³, −51\%) as expected since a faster wind dilutes the same emissions into a larger volume of air, so the concentration is approximately inversely proportional to wind speed. Playing with atmospheric parameters, we also observe that stability of the air seems to have a more modest efect (approximately 15\% difference between scenario 01, neutral, and 02,unstable).
+
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.8\textwidth]{docs/figures/fig_07_wind_direction.png}
@@ -446,6 +448,35 @@ The weather parameter we have chosen is the wind. As it can be seen on Figure ~\
 
 \subsubsection{Effect of traffic, fleet and geometry}
 
+Replacing the road by a four-lane artery with 35,000 vehicles per day increases the contribution by 125\%. Raising the diesel vehicles on the road from 22\% to 30\% increases it by 22\% (0.26 µg/m³), which represents the increase in NO₂ emitted per vehicle, since diesel cars emit a much larger fraction of their NOx directly as NO₂ (24.5\% against 4.3\% for petrol cars \cite{swisscarinfo2026euro}).
+
+One of our initial questions was the impact of the lateral distance on the cyclist inhalation. The scenarios 8 to 13 are dedicated to answer that question and the results are shown in Figure ~\ref{fig:tornado}. Moving the same-direction lane from 0.5 to 5 m from the cyclist changes the contribution by only −3.4\%. We can see that the relation is not monotonic: it increases from 0.20 µg/m³ at 0.5 m to a maximum of 0.23 µg/m³ at 2 m, then decreases to 0.19 µg/m³ at 5 m. This behavior is likely due to our model choice that is inaccurate at detecting concentrations close to the source. An explanation could come from the initial wake term used ($\sigma_{0}$ terms) or from the cutoff of 3m that set aside the puffs which are closest to the source. However, this phenomenon of peaking a few meters from the source is also described in practical experiments (see for example \cite{SCHMEER2023105333}).
+Due to the inherent uncertainty of our model, the distance to the road, when sufficiently small, is therefore a minor factor compared with other factors like the wind.
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{docs/figures/fig_06_lateral_distance.png}
+  \caption{Influence of the lateral distance between cyclist and nearest car lane on the NO₂ concentration}
+  \label{fig:lateral distance}
+\end{figure}
+
+
+\subsection{Inhaled dose}
+Our simulation could be used to play with further scenarios (eg. electric fleet, different types of vehicle, etc...) but now we now focus on an even more valuable question : are such concentrations simulated during a cycling effort dangerous for our health ? And how are these concentrations relative to that inhaled at rest ? 
+According to our model, and in our baseline scenario, a cyclist inhales 35 µg of NO₂ during a 60-minute exercise session, compared with 5 µg for a person at rest, thas is a difference of a factor of 7. That 
+For reference,  
+Search inhaled concentration figures !!!
+
+Cyclist:
+Total dose: 35.2981 ug
+Background dose: 34.9200 ug
+Additional traffic dose: 0.3781 ug
+
+Person at rest:
+Total dose: 5.2159 ug
+Background dose: 5.1600 ug
+Additional traffic dose: 0.0559 ug
 Here as reference the imission limit values set by Swiss law \cite{OAPC1985}:
 annual mean : 30 µg/m3
 24h mean : 80 µg/m3
@@ -454,6 +485,7 @@ annual mean : 10 µg/m3
 24h mean : 25 µg/m3
 
 \subsection{Convergence test}
+Analysing the values we reached, we clearly see that our model underestimates the real traffic contribution. This could be caused by two things: the physical model or the numerical model. To rule out an error in the second model, we performed a convergence test as described in \cite{ramaswami_integrated_2005}
 Describe the results of the convergence test... See \cite{ramaswami_integrated_2005} (RAMASWAMI, 2005) 
 
 
