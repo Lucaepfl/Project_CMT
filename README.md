@@ -1,5 +1,4 @@
-# Cyclist exposure to NO₂: Gaussian puff simulation
-
+# Modelling Traffic-Related Air Pollution Inhaled During a Cycling Session
 ## Project Description
 
 This project simulates the NO₂ concentration at a cyclist's breathing position due to road traffic in Lausanne, using a Gaussian puff model. The model is mechanistic: it solves the advection–dispersion equation analytically for a series of discrete puffs emitted by vehicles on a regular traffic lattice.
