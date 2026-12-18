@@ -10,7 +10,7 @@
 %            this file).
 %  Input   : Results/scenario_XX.csv (time_s, C_background, C_traffic,
 %            C_total), parameters.m, calculate_dose.m
-%  Output  : Results/comparison_results.csv, figures in docs/figures/
+%  Output  : Results/comparison_results.csv, figures in docs/figures/ and results/figures/
 %  Requires: MATLAB R2017b+ (exportgraphics used if R2020a+, else print)
 %  Units   : concentrations [ug/m^3], doses [ug], times [s]
 %  Naming  : C = concentration, M = inhaled mass (dose), tr = traffic,
