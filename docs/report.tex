@@ -9,8 +9,11 @@
 \usepackage{caption}
 \usepackage{longtable}
 \usepackage{booktabs}
+\usepackage{siunitx}
 \usepackage{pdflscape}
 \usepackage{array}
+\usepackage{wrapfig}
+\usepackage[font=small,labelfont=bf]{caption}
 \captionsetup[table]{justification=centering}
 \graphicspath{{figures/}}
 \begin{document}
@@ -92,11 +95,16 @@ The code is organized in four C modules:
 \end{itemize}
 
 \subsection{Geometry and sign convention}\label{sec:geometry}
-
+\begin{wrapfigure}{r}{0.38\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/geometry_base_scenario.png}
+    \caption{Geometry of the base scenario (top view).}
+    \label{fig:geometry}
+\end{wrapfigure}
 We work in a right-handed orthonormal coordinate system $(x, y, z)$ with
 $+x$ East, $+y$ North, and $+z$ up. The road is aligned with the $y$-axis,
 oriented South to North. The lateral direction is $x$, and the vertical
-direction is $z$.
+direction is $z$. 
 
 The cyclist rides North at constant speed $V_{\text{cyc}}$ along the
 line $x = 0$. Traffic drives on the right: the lane of the same
@@ -398,30 +406,24 @@ reasonable - and how do you determine this?
 
 \subsection{What do the different scenarios show}
 In this part, we will describe what affects the most our simulation. We remind our leading question : what are the most important parameters that affect NO\(_2\) inhalation for a cyclist ? 
-\subsubsection{Is our reference scenario meaningful ?}
-To proceed further investigation, we first have to asses if the overall order of magnitude is relevant. To do this we will look at our standard scenario (scenario$_$00), which is used to compare all the other scenarios in the sensibility analysis. This scenario took conditions that are representative of realistic conditions in the city of Lausanne (wind from the NNW at 3.33 m/s, neutral stability, 15,000 vehicles per day on two lanes, cyclist 1 m from the nearest lane). 
 
-On Figure~\ref{fig:time_serie}, showing NO₂ concentration over time, we immediately notice that traffic is a small part of the cyclist's inhaled NO₂. In the reference scenario the traffic contribution averages 0.22 µg/m³ against a background of 20 µg/m³. Over one hour this gives 0.38 µg inhaled from traffic out of 35.3 µg in total, which is 1.07\%. Across all realistic scenarios the traffic share stays between about 0.02\% and 3\%. Fig 8 shows this clearly: the orange traffic slice is barely visible on every bar.
-
-Exposure is intermittent. The instantaneous concentration is below 0.1 µg/m³ for much of the time, with short peaks when a car passes, and its 95th percentile is 0.65 µg/m³, three times the mean. Once averaged over one minute the signal is nearly constant, between about 0.21 and 0.24 µg/m³. The regular oscillation in the one-minute average is not physical. It results from the cars being evenly spaced in the model, so that one overtakes the cyclist about every 19 s (Section 4).
-
-The complete summary of traffic-related NO$_2$ exposure
-for all simulation scenarios is provided in Appendix
+To facilitate reading, we mention here that the complete summary of traffic-related NO$_2$ exposure for the simulation scenarios is provided in Appendix.
 Table~\ref{tab:traffic-summary}.
 
-\cite{wayson2000predicting}
+\subsubsection{Is our reference scenario meaningful?}
+Before investigating further, we first have to assess whether the overall order of magnitude is relevant. To do this, we look at our standard scenario (scenario\_00), against which all other scenarios are compared in the sensitivity analysis. It uses conditions representative of the city of Lausanne (wind from the NNW at 3.33~m/s, neutral stability, 15,000 vehicles per day on two lanes, cyclist 1~m from the nearest lane).
 
-
-Exemple insertion de figure :
-
-La Figure~\ref{fig:time_series} compare la dose inhalée pour les scénarios 00 à 09.
-
-\begin{figure}[htbp]
+\begin{wrapfigure}{r}{0.52\textwidth}
   \centering
-  \includegraphics[width=0.8\textwidth]{docs/figures/fig_03_time_series.png}
-  \caption{Traffic contribution to the NO₂ concentration at the cyclist (60-s moving average) during a 1-h ride, for the reference wind (scenario 00, from NNW), a wind blowing toward N along the road (scenario 14) and a wind blowing toward W, with the cyclist upwind of the road (scenario 23). Background (20 µg/m³) not included. The initial rise in scenario 14 is the model spin-up (maximum puff age 480 s); the periodic ripples result from the regular spacing of vehicles.}
+  \vspace{-\baselineskip}
+  \includegraphics[width=\linewidth]{docs/figures/fig_03_time_series.png}
+  \caption{Traffic contribution to NO$_2$ at the cyclist (60-s moving average, background excluded). Scenario 00: wind from NNW; 14: wind toward N, along the road; 23: wind toward W, cyclist upwind.}
   \label{fig:time_serie}
-\end{figure}
+\end{wrapfigure}
+
+Figure~\ref{fig:time_serie}, showing the NO$_2$ concentration over time, makes it immediately clear that traffic is only a small part of the cyclist's inhaled NO$_2$. In the reference scenario, the traffic contribution averages 0.22~$\mu$g/m$^3$ against a background of 20~$\mu$g/m$^3$. Over one hour, this gives 0.38~$\mu$g inhaled from traffic out of 35.3~$\mu$g in total, i.e.\ 1.07\%. Across all realistic scenarios, the traffic share stays between about 0.02\% and 3\%. Figure~\ref{fig:contributions} shows this clearly: the orange traffic slice is barely visible on every bar.
+
+Exposure is intermittent. The instantaneous concentration is below 0.1~$\mu$g/m$^3$ for much of the time, with short peaks when a car passes, and its 95th percentile is 0.65~$\mu$g/m$^3$, three times the mean. Once averaged over one minute, the signal is nearly constant, between about 0.21 and 0.24~$\mu$g/m$^3$. The regular oscillation in the one-minute average is not physical: the cars are evenly spaced in the model, so one overtakes the cyclist at a constant rate. The initial rise in scenario 14 is the model spin-up (maximum puff age 480~s).
 
 \subsubsection{Sensitivity analysis}
 As explained earlier, the background concentration is completely dominating over the traffic contribution. Since our goal was first and foremost to measure the isolated traffic contribution from a single road and how it is affected by different parameters, we decided to leave out these cases (scenarios 05-07) for the sensitivity analysis.
@@ -435,30 +437,50 @@ Figure ~\ref{fig:tornado} ranks the 23 remaining sensitivity scenarios by their 
   \label{fig:tornado}
 \end{figure}
 \subsubsection{Effect of wind}
-The weather parameter we have chosen is the wind. As it can be seen on Figure ~\ref{fig:tornado}, its direction and speed dominates the sensitivity analysis. There are major differences between extreme wind direction with −98\% (wind toward the west) and +186\% (wind along the road). While the contribution is minimal when the cyclist moves upwind of the road (wind toward the SSW/W or E), it rises as the wind turns toward the road axis until it becomes maximal when parallel to the road (wind toward N and S). Between the two extreme scenarios, the concentration ranges from 0.62 µg/m³(toward N) to 0.0035 µg/m³ (toward W). The intuitive reason is that the air stays longer above the road, when the wind is blowing parallel to the road so the exhaust of more vehicles accumulates before reaching the cyclist. Note that these two scenarios are counted as "Combined" due to the mix change of wind direction, but also of the window where the puffs are detected and their lasting time. Both values are multiplied by 4 compared to the reference scenarios, to take into account that the puffs stay longer near the cyclist because the wind pushes them in the same direction. 
-
-\begin{figure}[htbp]
+\begin{wrapfigure}{r}{0.46\textwidth}
   \centering
-  \includegraphics[width=0.8\textwidth]{docs/figures/fig_07_wind_direction.png}
+  \vspace{-\baselineskip}
+  \includegraphics[width=\linewidth]{docs/figures/fig_07_wind_direction.png}
   \caption{Mean traffic-related NO$_2$ concentration at the cyclist(\textmu g/m$^3$, radial axis) as a function of the direction the wind comes from (0$^\circ$ = north, clockwise), at a constant wind speed of 3.33~m/s. The road runs north--south and both traffic lanes lie west of the cyclist. Exposure is highest for winds nearly parallel to the road and lowest for an easterly wind, which carries the emissions away from the cyclist.}
   \label{fig:wind_direction}
-\end{figure}
+\end{wrapfigure}
+The weather parameter we have chosen is the wind. As it can be seen on Figure ~\ref{fig:tornado}, its direction and speed dominates the sensitivity analysis. There are major differences between extreme wind direction with −98\% (wind toward the west) and +186\% (wind along the road). While the contribution is minimal when the cyclist moves upwind of the road (wind toward the SSW/W or E), it rises as the wind turns toward the road axis until it becomes maximal when parallel to the road (wind toward N and S). Between the two extreme scenarios, the concentration ranges from 0.62 µg/m³(toward N) to 0.0035 µg/m³ (toward W). The intuitive reason is that the air stays longer above the road, when the wind is blowing parallel to the road so the exhaust of more vehicles accumulates before reaching the cyclist. Note that these two scenarios are counted as "Combined" due to the mix change of wind direction, but also of the window where the puffs are detected and their lasting time. Both values are multiplied by 4 compared to the reference scenarios, to take into account that the puffs stay longer near the cyclist because the wind pushes them in the same direction. 
+
+With regard to the wind speed, doubling it  (scenario 02, 6.5 m/s) roughly halves the contribution (0.11 µg/m³, −51\%) as expected since a faster wind dilutes the same emissions into a larger volume of air, so the concentration is approximately inversely proportional to wind speed. Playing with atmospheric parameters, we also observe that stability of the air seems to have a more modest efect (approximately 15\% difference between scenario 01, neutral, and 02,unstable).
 
 \subsubsection{Effect of traffic, fleet and geometry}
 
-Here as reference the imission limit values set by Swiss law \cite{OAPC1985}:
-annual mean : 30 µg/m3
-24h mean : 80 µg/m3
-WHO organisation :\cite{WHO2021}
-annual mean : 10 µg/m3
-24h mean : 25 µg/m3
+Replacing the road by a four-lane artery with 35,000 vehicles per day increases the contribution by 125\%. Raising the diesel vehicles on the road from 22\% to 30\% increases it by 22\% (0.26 µg/m³), which represents the increase in NO₂ emitted per vehicle, since diesel cars emit a much larger fraction of their NOx directly as NO₂ (24.5\% against 4.3\% for petrol cars \cite{swisscarinfo2026euro}).
+\begin{wrapfigure}{l}{0.48\textwidth}
+  \centering
+  \vspace{-\baselineskip}
+  \includegraphics[width=\linewidth]{docs/figures/fig_06_lateral_distance.png}
+  \caption{Influence of the lateral distance between cyclist and nearest car lane on the NO₂ concentration}
+  \label{fig:lateral distance}
+\end{wrapfigure}
+
+One of our initial questions was the impact of the lateral distance on the cyclist inhalation. The scenarios 8 to 13 are dedicated to answer that question and the results are shown in Figure ~\ref{fig:tornado}. Moving the same-direction lane from 0.5 to 5 m from the cyclist changes the contribution by only −3.4\%. We can see that the relation is not monotonic: it increases from 0.20 µg/m³ at 0.5 m to a maximum of 0.23 µg/m³ at 2 m, then decreases to 0.19 µg/m³ at 5 m. This behavior is likely due to our model choice that is inaccurate at detecting concentrations close to the source. An explanation could come from the initial wake term used ($\sigma_{0}$ terms) or from the cutoff of 3m that set aside the puffs which are closest to the source. However, this phenomenon of peaking a few meters from the source is also described in practical experiments (see for example \cite{SCHMEER2023105333}).
+Due to the inherent uncertainty of our model, the distance to the road, when sufficiently small, is therefore a minor factor compared with other factors like the wind.
+
+\subsection{Inhaled dose}
+\begin{wrapfigure}{r}{0.42\textwidth}
+  \centering
+  \vspace{-\baselineskip}
+  \includegraphics[width=\linewidth]{docs/figures/dose_comparison_00.png}
+  \caption{Comparison of the total inhaled NO₂ dose during 60 minutes between a cyclist and a person at rest in the same air at a reference state}
+  \label{fig:dose_comparison}
+\end{wrapfigure}
+Our simulation could be used to play with further scenarios (eg. electric fleet, different types of vehicle, etc...) but we now focus on an even more valuable question that could be asked : are such concentrations simulated during a cycling effort dangerous for our health ? And how are these concentrations relative to that inhaled at rest ? 
+According to our model, and in our baseline scenario, a cyclist inhales 35 µg of NO₂ during a 60-minute exercise session, compared with 5 µg for a person at rest, that is a difference of a factor of 7 (see Figure ~\ref{fig:dose_comparison}). 
+
+For reference, the NO₂ concentration laid down in the Swiss law are of 30 µg/m3 as annual mean\cite{OAPC1985} while the WHO organisation advises not to exceed 10 µg/m3 over one year and 25 µg/m3 over 24h\cite{WHO2021}. For a person at rest with the same constant ventilation rate of 4.3 L/min as in our simulation, that would mean 6.45 µg inhaled during one hour. Over one hour, the cyclist inhales about 35 µg of NO₂, roughly 5.5 times the 6.45 µg that a person at rest would inhale in air at the WHO 24-hour guideline value (25 µg/m³). This difference is mainly due to the higher ventilation rate during exercise. It does not by itself indicate that the guideline is exceeded, since the guideline applies to concentrations, not inhaled doses. Furthermore, not all the NO₂ that circulates in the air around a cyclist is necessarily deposited in his lungs, due to certain physiological barriers, the functioning of which is beyond the scope of this study.
 
 \subsection{Convergence test}
-Describe the results of the convergence test... See \cite{ramaswami_integrated_2005} (RAMASWAMI, 2005) 
-
+Analysing the values we reached, we clearly see that our model underestimates the real traffic contribution. This could mainly be caused by two things: the physical model or the numerical model. To rule out one type of error in the second model, we performed a convergence test as described in \cite{ramaswami_integrated_2005}(p.210). This test tries to check whether the selected time step is correct. The principle is to start with a conservatively large time step and record the results. Then it halves the step one after the other and compare. If the first step was too large, the results should differ at first. The differences between successive runs should shrink until further refinement no longer changes the results. At that point a sufficiently small step has been found, and accurate integration has "most likely" been achieved. This test confirmed that our choice of $\Delta t$ = 0.1 s for the time step was correct. The relative change in the inhaled dose decreased monotonically from 1.05\% to 0.29\%  with no sign of round-off effects, demonstrating convergence. $\Delta t$ = 0.1 s was therefore retained as a compromise between accuracy (≈ 1\% on the dose) and computation time." (see Figure~\ref{fig:convergence_test} and Table ~\ref{tab:time_step_convergence})
 
 \section{Conclusion and outlook}\label{conclusion-and-outlook}
-
+Almost all parameters are constant over time !
+Almost everything comes from the background !
 Warning : During passing maneuvers, the vehicle's speed readings have an estimation error of 2–3 times the actual value !!! (Source : \cite{carpentieri_wind_2012}
 
 
@@ -468,10 +490,35 @@ how it could be improved.
 
 \section{Authorship statement}\label{authorship-statement}
 
-Describe contributions of each student on the team to the project in
-terms of writing of code and report, or project management.
+The project was carried out jointly by Luca Izzo and Timo Niggli. The
+authorship is shared equally. The main contributions are:
+
+\begin{itemize}
+  \item \textbf{Luca Izzo}: physical model (\texttt{puff.c},
+        \texttt{traffic.c}, \texttt{emissions.c}, \texttt{main.c}),
+        parameters (\texttt{parameters.m}, \texttt{export\_to\_c.m}),
+        report sections 2 (Introduction), 3 (Approach used) and 6 (Authorship
+        statement).
+  \item \textbf{Timo Niggli}: data collection (wind, background NO$_2$,
+        traffic, emission factors), MATLAB post-processing
+        (\texttt{calculate\_dose.m}, \texttt{compare\_scenarios.m},
+        \texttt{plot\_results.m}, \texttt{convergence\_test.m}),
+        report sections 1 (Deviations), 4 (Results), and 5 (Conclusion and
+        outlook).
+\end{itemize}
+
+Both authors reviewed and validated all the code, the results, and the
+report.
+
 \appendix
-\section{Additional Figures from appendix}
+\section{Additional Figures and Tables from appendix}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{docs/figures/fig_convergence_dt.png}
+  \caption{Results of our convergence test}
+  \label{fig:convergence_test}
+\end{figure}
 
 \begin{landscape}
 \small
@@ -563,6 +610,40 @@ exposure than in the reference.}
 \end{longtable}
 \end{landscape}
 
+\begin{table}[htbp]
+    \centering
+    \caption{Time-step convergence analysis.}
+    \label{tab:time_step_convergence}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{
+        S[table-format=1.3]
+        S[table-format=1.2]
+        S[table-format=1.6]
+        S[table-format=1.4]
+        S[table-format=1.5]
+        S[table-format=1.7]
+        S[table-format=1.4]
+        S[table-format=-1.4]
+    }
+        \toprule
+        {$\Delta t$} &
+        {$\Delta t_{\mathrm{em}}$} &
+        {$M_{\mathrm{traf}}$} &
+        {$M_{\mathrm{tot}}$} &
+        {$C_{\max}$} &
+        {$\mathrm{chg}_M$} &
+        {$\mathrm{chg}_C$} &
+        {Order} \\
+        \midrule
+        0.4   & 0.8  & 0.064022 & 5.884  & 2.233   & {--}      & {--}      & {--}      \\
+        0.2   & 0.4  & 0.06422  & 5.8842 & 1.4553  & 0.0030787 & 0.5344    & {--}      \\
+        0.1   & 0.2  & 0.063552 & 5.8826 & 0.98376 & 0.010505  & 0.47932   & -1.7556   \\
+        0.05  & 0.1  & 0.063218 & 5.8827 & 0.94143 & 0.0052908 & 0.044968  & 0.99713   \\
+        0.025 & 0.05 & 0.063035 & 5.883  & 0.93824 & 0.002907  & 0.0034007 & 0.86815   \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 \section{References}\label{references}
 
 \bibliographystyle{plain}
