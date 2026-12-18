@@ -8,7 +8,7 @@
 %  Usage   : run the C simulations first (see README), then run this
 %            script. Any working directory works (paths are relative to
 %            this file).
-%  Input   : Results/scenario_XX.csv (time_s, C_background, C_traffic,
+%  Input   : Results/simulation_output/scenario_XX.csv (time_s, C_background, C_traffic,
 %            C_total), parameters.m, calculate_dose.m
 %  Output  : Results/comparison_results.csv, figures in docs/figures/ and results/figures/
 %  Requires: MATLAB R2017b+ (exportgraphics used if R2020a+, else print)
