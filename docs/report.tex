@@ -38,12 +38,23 @@ factors).
 \section{Introduction to the problem}\label{introduction-to-the-problem}
 
 \subsection{Context}
-
-Air pollution is a major public health concern, particularly in urban areas
-\cite{WHO2021}. Nitrogen dioxide (NO$_2$) is one of the most harmful
-pollutants emitted by road traffic, and cyclists are particularly exposed
-because of their proximity to vehicle exhausts and their elevated breathing
-rate \cite{zuurbier2009minute}. 
+If you are part of the 42\% of the Swiss population who regularly cycle
+\cite{fischer2021pratique}, you have likely experienced the cloud of exhaust
+fumes from an old car's tailpipe just in front of you. Your lungs start to
+burn, and you wonder whether it is safer for your health to stay at home
+rather than to do sport in the middle of the traffic. More generally, when
+riding on a road, one may wonder how much car pollution is actually inhaled:
+air pollution is indeed a major public health concern, particularly in urban
+areas \cite{WHO2021}, and nitrogen dioxide (NO$_2$) is one of the most harmful
+pollutants emitted by road traffic, with cyclists particularly exposed because
+of their proximity to vehicle exhausts and their elevated breathing rate
+\cite{zuurbier2009minute}. The question we intend to study is therefore:
+\textbf{how does the lateral distance between a cyclist and a motor vehicle
+affect the cyclist's additional inhaled NO$_2$ dose during a 60-minute cycling
+session, under different wind conditions and background pollution levels
+representative of Lausanne?} From this, we can deduce the total inhaled NO$_2$
+mass during cycling and compare it with that inhaled by a person at rest over
+the same 60-minute period and under the same background pollution conditions.
 
 \subsection{Definition of project scope}
 
@@ -378,6 +389,10 @@ and $Q_{\text{rest}} = 4.3$\,L\,min$^{-1}$ for a person at rest
 $[$\textmu g\,m$^{-3}] \times [m^3\,s^{-1}] \times [s] = [$\textmu g].
 No deposition or absorption fraction is applied: 100\,\% of the inhaled
 NO$_2$ is counted.
+
+The MATLAB post-processing scripts (\texttt{save\_figure.m},
+\texttt{plot\_results.m}, \texttt{compare\_scenarios.m},
+\texttt{convergence\_test.m}, \texttt{main\_analysis.m}) are described in the README.
 
 \subsection{Sensitivity analysis}
 
