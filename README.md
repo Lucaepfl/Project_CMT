@@ -82,8 +82,9 @@ Templates for .tex and .odt formats are provided in "docs/". The formatting can 
 The C program is compiled with `gcc`. The executable is placed in `bin/`.
 
 ### Execute
+To make the script executable on Linux : chmod +x run_all.sh
 
-The recommended way to run the full pipeline is:
+Then, the recommended way to run the full pipeline is:
 
 ./run_all.sh
 
