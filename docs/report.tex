@@ -85,14 +85,6 @@ analytically for a series of discrete puffs, each emitted by a vehicle at a
 given time and position. The concentration at the cyclist is the sum of the
 contributions of all active puffs, plus the background concentration.
 
-The code is organized in four C modules:
-\begin{itemize}
-  \item \texttt{puff.c}: Gaussian puff concentration at a receptor;
-  \item \texttt{traffic.c}: vehicle lattice and puff emission;
-  \item \texttt{emissions.c}: fleet-averaged NO$_2$ mass per puff;
-  \item \texttt{main.c}: time loop and CSV output.
-\end{itemize}
-
 \subsection{Geometry and sign convention}\label{sec:geometry}
 We work in a right-handed orthonormal coordinate system $(x, y, z)$ with
 $+x$ East, $+y$ North, and $+z$ up. The road is aligned with the $y$-axis,
@@ -378,13 +370,10 @@ $[$\textmu g\,m$^{-3}] \times [m^3\,s^{-1}] \times [s] = [$\textmu g].
 No deposition or absorption fraction is applied: 100\,\% of the inhaled
 NO$_2$ is counted.
 
-The MATLAB post-processing scripts (\texttt{save\_figure.m},
-\texttt{plot\_results.m}, \texttt{compare\_scenarios.m},
-\texttt{convergence\_test.m}, \texttt{main\_analysis.m}) are described in the README.
 
 \subsection{Sensitivity analysis}
 
-Thirty-two scenarios are defined in \texttt{parameters.m}:
+Thirty-two scenarios are defined in our study:
 \begin{itemize}
   \item 00: standard (22\% diesel, NNW wind);
   \item 01--03: wind speed and stability class (B, D, E);
