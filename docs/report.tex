@@ -346,7 +346,7 @@ background concentration, $C_{\text{traffic}}(t)$ is the traffic
 contribution at the cyclist's position, and $Q(t)$ is the breathing rate
 [m$^3$\,s$^{-1}$]. This formulation follows \cite{mortazavi_moghaddam_cyclists_2023}.
 
-In the MATLAB code (\texttt{calculate\_dose.m}), the integral is evaluated
+In the MATLAB code, the integral is evaluated
 with the trapezoidal rule:
 \begin{equation}
 M_{\text{inh}}
@@ -397,7 +397,7 @@ Table~\ref{tab:traffic-summary}.
 \subsubsection{Is our reference scenario meaningful?}
 Before further investigation, we first have to assess whether the overall order of magnitude is relevant. To do this, we look at our standard scenario (scenario\_00), against which all other scenarios are compared in the sensitivity analysis. It uses conditions representative of the city of Lausanne (wind from the NNW at 3.33~m/s, neutral stability, 15,000 vehicles per day on two lanes, cyclist 1~m from the nearest lane).
 
-\begin{wrapfigure}{r}{0.52\textwidth}
+\begin{wrapfigure}[20]{r}{0.52\textwidth}
   \centering
   \vspace{-\baselineskip}
   \includegraphics[width=\linewidth]{docs/figures/fig_03_time_series.png}
@@ -422,7 +422,7 @@ Figure ~\ref{fig:tornado} ranks the 23 remaining sensitivity scenarios by their 
 \end{figure}
 \subsubsection{Effect of atmospheric conditions}
 
-\begin{wrapfigure}[17]{r}{0.46\textwidth}
+\begin{wrapfigure}[20]{r}{0.46\textwidth}
   \centering
   \vspace{-0.5\baselineskip}
   \includegraphics[width=\linewidth]{docs/figures/fig_07_wind_direction.png}
@@ -437,7 +437,7 @@ Regarding the wind speed, doubling it  (scenario 02, 6.5 m/s) roughly halves the
 \subsubsection{Effect of traffic, fleet and geometry}
 
 The replacement of the road by a four-lane artery with 35,000 vehicles per day increases the contribution by 125\%. The increase in diesel vehicles on the road from 22\% to 30\% increases it by 22\% (0.26 µg/m³), which represents the increase in NO$_2$ emitted per vehicle, since diesel cars emit a much larger fraction of their NOx directly as NO$_2$ (24.5\% against 4.3\% for petrol cars \cite{swisscarinfo2026euro}).
-\begin{wrapfigure}{l}{0.48\textwidth}
+\begin{wrapfigure}[21]{l}{0.48\textwidth}
   \centering
   \vspace{-\baselineskip}
   \includegraphics[width=\linewidth]{docs/figures/fig_06_lateral_distance.png}
@@ -449,7 +449,7 @@ One of our initial questions was the impact of the lateral distance on the inhal
 Due to the inherent uncertainty of our model, the distance to the road, when sufficiently small, is therefore a minor factor compared with other factors like the wind.
 
 \subsection{Inhaled dose}
-\begin{wrapfigure}{r}{0.42\textwidth}
+\begin{wrapfigure}[19]{r}{0.42\textwidth}
   \centering
   \vspace{-\baselineskip}
   \includegraphics[width=\linewidth]{docs/figures/dose_comparison_00.png}
