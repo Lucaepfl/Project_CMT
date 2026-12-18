@@ -473,16 +473,15 @@ Analysing the values we reached, we clearly see that our model underestimates th
 \section{Conclusion and outlook}\label{conclusion-and-outlook}
 We estimated the NO₂ exposure of a cyclist riding along an urban road with a Gaussian puff model implemented in C, with post-processing in MATLAB. 
 
-Despite a predictable reaction under various scenarios (among others effect of wind, of distance to the source, geometry), our model is affected by a few limitations that require the results to be interpreted with caution. The immediate vicinity of the moving source is subject to turbulence extremely difficult to predict, that make any results in this area very uncertain. A study conducted by Carpentieri concluded that the approximation, using initial near wake terms, suffered a typical 2 to 3 fold difference with reality in the area near the moving car. It is precised that this area could span to ??? m for cars at ??? speed and to 100m for trucks \cite{carpentieri_wind_2012}.
+Despite a predictable reaction under various scenarios (among others effect of wind, of distance to the source, geometry), our model is affected by a few limitations that require the results to be interpreted with caution. The immediate vicinity of the moving source is subject to turbulence extremely difficult to predict, that make any results in this area very uncertain. A study conducted by Carpentieri concluded that the approximation, using initial near wake terms, suffered a typical 2 to 3 fold difference with reality in the area near the moving car\cite{carpentieri_wind_2012}. It is precised by Yu that this area could span 21 m for cars (22m/s) and 100m for trucks (28m/s)\cite{yu_evaluation_2020}. After having first used a cutoff of 50m to ignore the near emission area, we finally decided to take a large initial σ₀ representing the mixing in the wake, as in Benson, Yu, CALINE4 and AERMOD.
 
-Almost all parameters are constant over time !
-Almost everything comes from the background !
-Warning : During passing maneuvers, the vehicle's speed readings have an estimation error of 2–3 times the actual value !!! (Source : \cite{carpentieri_wind_2012}
+Despite these approximation parameters, the behavior of the puffs near their emission source remains a major source of uncertainty and potential errors, which is subject to ongoing research.
+A second major approximation we did, is to chose all parameters constant in time, leading to a relatively smooth and periodic concentration pattern. In real conditions, the concentration is subject to higher peaks. 
 
+To conclude, the traffic attributable dose is negligible in comparison with the background. Our initial question was to determine, in quantitative terms, how much pollution a cyclist inhales during a one-hour ride on a busy road. The answer we found is rather qualitative. The 0.22 µg/m³ from traffic driven emissions should  therefore be read as an order of magnitude under idealized conditions, most likely on the low side.
 
-Summarize the approach taken and the answer to the question set out in
-the problem statement. Describe limitations of the work (outlook) and
-how it could be improved.
+The most useful next step would be to compare our model to roadside measurements that isolate the single road contribution. It could then be improved with coefficients that consider typical street-canyon geometry. Real routes with intersections, where different types of vehicles stop and accelerate, would also be worth studying.
+
 
 \section{Authorship statement}\label{authorship-statement}
 
