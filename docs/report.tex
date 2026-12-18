@@ -95,12 +95,6 @@ The code is organized in four C modules:
 \end{itemize}
 
 \subsection{Geometry and sign convention}\label{sec:geometry}
-\begin{wrapfigure}{r}{0.38\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{figures/geometry_base_scenario.png}
-    \caption{Geometry of the base scenario (top view).}
-    \label{fig:geometry}
-\end{wrapfigure}
 We work in a right-handed orthonormal coordinate system $(x, y, z)$ with
 $+x$ East, $+y$ North, and $+z$ up. The road is aligned with the $y$-axis,
 oriented South to North. The lateral direction is $x$, and the vertical
@@ -191,7 +185,8 @@ V_{\text{wind}} = \sqrt{V_x^2 + V_y^2}.
 \end{equation}
 
 Puffs closer than $D_{\min}$ to the emitting vehicle are rejected, because
-the Gaussian model is not valid in the near wake \cite{carpentieri_wind_2012}:
+the Gaussian model is not valid in the near wake \cite{carpentieri_wind_2012,
+tollose2024hybrid}:
 \begin{equation}
 \sqrt{
 \left(V_x\,\tau\right)^2
@@ -401,9 +396,6 @@ Thirty-two scenarios are defined in \texttt{parameters.m}:
 
 \section{Results}\label{results}
 
-Describe the results. Give your assessment of whether they are
-reasonable - and how do you determine this?
-
 \subsection{What do the different scenarios show}
 In this part, we will describe what affects the most our simulation. We remind our leading question : what are the most important parameters that affect NO\(_2\) inhalation for a cyclist ? 
 
@@ -510,6 +502,7 @@ authorship is shared equally. The main contributions are:
 Both authors reviewed and validated all the code, the results, and the
 report.
 
+\clearpage
 \appendix
 \section{Additional Figures and Tables from appendix}
 
