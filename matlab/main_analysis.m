@@ -9,8 +9,8 @@
 %  Usage   : set scenario_id in section 0, then run this script. Run the
 %            C simulation first (see README). Any working directory works
 %            (paths are relative to this file).
-%  Input   : results/simulation_output/scenario_XX.csv (time_s, C_background,
-%            C_traffic, C_total), parameters.m, calculate_dose.m
+%  Input   : Results/scenario_XX.csv (time_s, C_background, C_traffic,
+%            C_total), parameters.m, calculate_dose.m
 %  Output  : doses printed in the command window, figures (saved in
 %            docs/figures/ if export_figs = true, and also save in results/figures))
 %  Requires: MATLAB R2017b+, plot_results.m, save_figure.m
@@ -27,7 +27,7 @@ scenario_id = 0;         % scenario to analyse (0 to number of scenarios - 1)
 export_figs = true;      % save figures to docs/figures/ and Results/figures (via plot_results.m)
 
 script_dir  = fileparts(mfilename('fullpath'));
-results_dir = fullfile(script_dir, '..', 'results', 'simulation_output');
+results_dir = fullfile(script_dir, '..', 'Results', 'simulation_output');
 
 p        = parameters();
 scenario = p.scenarios{scenario_id + 1};

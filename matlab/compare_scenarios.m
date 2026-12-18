@@ -8,9 +8,9 @@
 %  Usage   : run the C simulations first (see README), then run this
 %            script. Any working directory works (paths are relative to
 %            this file).
-%  Input   : results/simulation_output/scenario_XX.csv (time_s, C_background,
-%            C_traffic, C_total), parameters.m, calculate_dose.m
-% %  Output  : Results/comparison_results.csv, figures in docs/figures/
+%  Input   : Results/scenario_XX.csv (time_s, C_background, C_traffic,
+%            C_total), parameters.m, calculate_dose.m
+%  Output  : Results/comparison_results.csv, figures in docs/figures/ and results/figures/
 %  Requires: MATLAB R2017b+ (exportgraphics used if R2020a+, else print)
 %  Units   : concentrations [ug/m^3], doses [ug], times [s]
 %  Naming  : C = concentration, M = inhaled mass (dose), tr = traffic,
@@ -43,7 +43,7 @@ fig_dpi      = 300;
 
 script_dir   = fileparts(mfilename('fullpath'));
 project_root = fileparts(script_dir);
-results_dir  = fullfile(script_dir, '..', 'results', 'simulation_output');
+results_dir  = fullfile(script_dir, '..', 'Results', 'simulation_output');
 fig_dir      = fullfile(project_root, 'docs', 'figures');
 results_fig_dir = fullfile(project_root, 'results', 'figures');
 

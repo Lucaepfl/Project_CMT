@@ -11,4 +11,8 @@ matlab/Results/*.png
 matlab/Results/*.fig
 
 # MATLAB temporary files
-*.asv
+*.asvdocs/*.log
+docs/*.aux
+docs/*.out
+docs/*.toc
+docs/*.synctex.gz

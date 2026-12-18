@@ -11,7 +11,7 @@
 %  Usage   : run the C simulations of scenarios 27 to 31 first (see README),
 %            then run this script. Any working directory works (paths are
 %            relative to this file).
-%  Input   : results/simulation_output/scenario_XX.csv (XX = 27..31), parameters.m,
+%  Input   : Results/scenario_XX.csv (XX = 27..31), parameters.m,
 %            calculate_dose.m
 %  Output  : Results/convergence_dt.csv, docs/figures/fig_convergence_dt.png
 %             and results/figures/fig_convergence_dt.png
@@ -39,7 +39,7 @@ M_traf = zeros(n,1); M_tot = zeros(n,1); Cmax = zeros(n,1);
 
 for i = 1:n
     sc = p.scenarios{ids(i) + 1};
-    T  = readtable(fullfile(script_dir, '..', 'results', 'simulation_output', sprintf('scenario_%02d.csv', ids(i))));
+    T  = readtable(fullfile(script_dir, '..', 'Results', 'simulation_output', sprintf('scenario_%02d.csv', ids(i))));
     dt(i)    = sc.TIME_STEP;
     dt_em(i) = sc.DT_EMISSION;
     M_traf(i) = calculate_dose(T.time_s, T.C_traffic, Q);
@@ -57,7 +57,7 @@ order = [NaN; NaN; log2(d(1:end-1) ./ d(2:end))];
 
 R = table(dt, dt_em, M_traf, M_tot, Cmax, chg_M, chg_C, order);
 disp(R);
-writetable(R, fullfile(script_dir, '..', 'results', 'simulation_output', 'convergence_dt.csv'));
+writetable(R, fullfile(script_dir, '..', 'Results', 'simulation_output', 'convergence_dt.csv'));
 
 f = figure('Name', 'Convergence in time step', 'Color', 'w', ...
            'Position', [100 100 1000 400]);
