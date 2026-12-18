@@ -236,7 +236,8 @@ bar_colors   = cmap(fam_idx, :);
 fig_list = {};   % {handle, name} pairs, used for the export
 
 % ---------- Fig 1: mean traffic concentration per scenario ----------
-f1 = figure('Name', 'Mean traffic concentration', 'Color', 'w');
+f1 = figure('Name', 'Mean traffic concentration', 'Color', 'w', ...
+            'Position', [50 50 1400 700]);
 b = bar(1:n, C_mean, 'FaceColor', 'flat');
 b.CData = bar_colors;
 hold on;
@@ -248,17 +249,20 @@ end
 for i = 1:n
     if C_mean(i) > 0
         text(i, C_mean(i), sprintf('%.2g', C_mean(i)), ...
-            'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'FontSize', 9);
+            'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
+            'FontSize', 7);
     end
 end
-xticks(1:n); xticklabels(label); xtickangle(45);
+xticks(1:n); xticklabels(label); xtickangle(60);
+set(gca, 'FontSize', 7);
 ylabel('Mean NO_2 concentration due to traffic [\mug/m^3]');
-title('Traffic contribution to the NO_2 concentration at the cyclist');
+title('Traffic contribution to the NO_2 concentration at the cyclist', ...
+      'FontSize', 11);
 family_legend(fams, cmap);
 style_axes(gca);
 fig_list(end+1, :) = {f1, 'fig_01_mean_traffic_concentration'};
 
-% ---------- Fig 2: tornado ----------$
+% ---------- Fig 2: tornado ----------
 % Background-only scenarios are excluded: they do not change the traffic contribution
 idx = find((1:n)' ~= iref & family ~= "Background");
 if ~isempty(idx)
@@ -273,12 +277,14 @@ if ~isempty(idx)
     [~, o] = sort(abs(val(idx)), 'ascend');   % largest effect on top
     idx = idx(o);
 
-    f2 = figure('Name', 'Tornado', 'Color', 'w');
+    f2 = figure('Name', 'Tornado', 'Color', 'w', ...
+                'Position', [50 50 1200 800]);
     bh = barh(1:numel(idx), val(idx), 'FaceColor', 'flat');
     bh.CData = bar_colors(idx, :);
     hold on;
     plot([0 0], [0.5 numel(idx) + 0.5], 'k-', 'LineWidth', 1);
     yticks(1:numel(idx)); yticklabels(label(idx));
+    set(gca, 'FontSize', 9);
     xlabel(xlab);
     shown = ismember(fams, family(idx));   % only families that have a bar
     family_legend(fams(shown), cmap(shown, :));
@@ -299,7 +305,8 @@ else
 end
 
 % ---------- Fig 3: time series ----------
-f3 = figure('Name', 'Time series', 'Color', 'w');
+f3 = figure('Name', 'Time series', 'Color', 'w', ...
+            'Position', [50 50 1100 600]);
 hold on;
 for k = sel.'
     plot(ts{k}.t / 60, ts{k}.Ct_avg, 'LineWidth', 1.5, 'DisplayName', char(label(k)));
@@ -313,7 +320,8 @@ style_axes(gca);
 fig_list(end+1, :) = {f3, 'fig_03_time_series'};
 
 % ---------- Fig 4: distribution of the moving means ----------
-f4 = figure('Name', 'Distribution', 'Color', 'w');
+f4 = figure('Name', 'Distribution', 'Color', 'w', ...
+            'Position', [50 50 1100 600]);
 hold on;
 for k = sel.'
     x = sort(ts{k}.Ct_avg);
@@ -328,7 +336,8 @@ fig_list(end+1, :) = {f4, 'fig_04_distribution'};
 
 % ---------- Fig 5: cumulative traffic dose ----------
 % Dashed: reference scenario for a person at rest (same concentration, lower breathing rate)
-f5 = figure('Name', 'Cumulative dose', 'Color', 'w');
+f5 = figure('Name', 'Cumulative dose', 'Color', 'w', ...
+            'Position', [50 50 1100 600]);
 hold on;
 for k = sel.'
     Qk = eff{k}.Q_BREATH;
@@ -351,7 +360,8 @@ m_lat = ((family == "Lateral distance") | ((1:n)' == iref)) & ~isnan(d_same);
 if sum(m_lat) >= 3
     [dsort, o] = sort(d_same(m_lat));
     Cl = C_mean(m_lat);  Cl = Cl(o);
-    f6 = figure('Name', 'Lateral distance', 'Color', 'w');
+    f6 = figure('Name', 'Lateral distance', 'Color', 'w', ...
+                'Position', [50 50 900 600]);
     plot(dsort, Cl, '-o', 'LineWidth', 1.8, 'MarkerFaceColor', 'auto');
     xlabel('Distance cyclist - nearest same-direction lane [m]');
     ylabel('Mean NO_2 concentration due to traffic [\mug/m^3]');
@@ -375,7 +385,8 @@ m_wd = (only_wind & abs(V - V(iref)) <= 0.01 * V(iref)) | ((1:n)' == iref);
 if sum(m_wd) >= 4
     [th, o] = sort(wind_from(m_wd));
     Cw = C_mean(m_wd);  Cw = Cw(o);
-    f7 = figure('Name', 'Wind direction', 'Color', 'w');
+    f7 = figure('Name', 'Wind direction', 'Color', 'w', ...
+                'Position', [50 50 800 800]);
     polarplot(deg2rad([th; th(1)]), [Cw; Cw(1)], '-o', 'LineWidth', 1.8);
     pax = gca;
     pax.ThetaZeroLocation = 'top';
@@ -389,9 +400,11 @@ end
 
 % ---------- Fig 8: total dose per km, background vs traffic ----------
 % Stacked: background + traffic. The traffic part may be invisible if it is negligible.
-f8 = figure('Name', 'Dose per km', 'Color', 'w');
+f8 = figure('Name', 'Dose per km', 'Color', 'w', ...
+            'Position', [50 50 1400 700]);
 bar(1:n, [M_bg_cyc ./ dist_km, M_tr_cyc_km], 'stacked');
-xticks(1:n); xticklabels(label); xtickangle(45);
+xticks(1:n); xticklabels(label); xtickangle(60);
+set(gca, 'FontSize', 7);
 ylabel('Inhaled NO_2 dose per km cycled [\mug/km]');
 title('Cyclist: inhaled dose per km, background vs traffic');
 legend('Background', 'Traffic', 'Location', 'best');
@@ -546,7 +559,7 @@ function family_legend(fams, cmap)
         h(k) = patch('XData', NaN, 'YData', NaN, 'FaceColor', cmap(k, :), ...
                      'DisplayName', char(fams(k)));
     end
-    legend(h, 'Location', 'best');
+    legend(h, 'Location', 'northeastoutside');
 end
 
 function style_axes(ax)
@@ -555,4 +568,3 @@ function style_axes(ax)
     box(ax, 'on');
     set(ax, 'FontSize', 12, 'TickLabelInterpreter', 'none');
 end
-
