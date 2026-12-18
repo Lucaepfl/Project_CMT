@@ -14,6 +14,7 @@
 %  Input   : Results/scenario_XX.csv (XX = 27..31), parameters.m,
 %            calculate_dose.m
 %  Output  : Results/convergence_dt.csv, docs/figures/fig_convergence_dt.png
+%             and results/figures/fig_convergence_dt.png
 %  Requires: MATLAB R2017b+, save_figure.m
 %  Units   : concentrations [ug/m^3], doses [ug], times [s]
 %  Naming  : M = inhaled mass (dose), C = concentration,
