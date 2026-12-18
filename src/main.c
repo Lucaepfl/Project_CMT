@@ -40,7 +40,7 @@ int main() {
     // TJM is split equally between all lanes. 
     // q_lane is the flow rate per lane [veh/s].
     // spacing is the distance between two consecutive vehicles [m].
-    // Safety check: q_lane must be > 0 (suggested by Claude, reviewed by the authors).
+    // Safety check: q_lane must be > 0 (suggested by Claude (Anthropic), reviewed by the authors).
     double q_lane = (TJM / N_LANES) / 86400.0;
     if (q_lane <= 0.0) {
         fprintf(stderr, "Error: TJM must be > 0 (q_lane = %g)\n", q_lane);
